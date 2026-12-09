@@ -1,0 +1,82 @@
+/* Cores dos 3 temas — mesmas do Figma */
+:root,
+[data-theme='claro'] {
+  --bg: #ffe6ef;
+  --surface: #ffffff;
+  --surface-2: #ffd3e3;
+  --border: #f0b8cc;
+  --shadow: #f0b8cc;
+  --primary: #e8508a;
+  --on-primary: #ffffff;
+  --text: #3a1d2b;
+  --muted: #8a6577;
+  --green: #3e9e4c;
+  --green-soft: #d6f2d2;
+  --green-border: #9ed4a0;
+  --late: #d83a3a;
+  --progress: #2f6fd6;
+  --slot: #a6e1e6; --slot-line: #4fb8c2; --slot-on: #0f3d42;
+  --warn: #c77a00;
+  --t-prova: #d83a3a; --t-atividade: #3e9e4c; --t-assessment: #2f7fd1; --t-evento: #e0ad00; --t-aula: #8b4fd6; --t-aniversario: #e2438f; --t-entrevista: #0f9bb5; --t-outro: #8a6577;
+  --t-evento-on: #3a1d2b;
+  --event: #e0ad00;
+  --heavy: var(--late);
+  --doodle-opacity: 0.22;
+  color-scheme: light;
+}
+
+[data-theme='escuro'] {
+  --bg: #1a1220;
+  --surface: #2a1d33;
+  --surface-2: #3a2647;
+  --border: #453052;
+  --shadow: #120b17;
+  --primary: #ff7aae;
+  --on-primary: #1a1220;
+  --text: #f5e6ee;
+  --muted: #b39bb0;
+  --green: #6bd17a;
+  --green-soft: #22402a;
+  --green-border: #2f5a3a;
+  --late: #ff6b6b;
+  --progress: #6aaeff;
+  --slot: #a3e4e8; --slot-line: #a3e4e8; --slot-on: #10282c;
+  --warn: #ffb547;
+  --t-prova: #ff6b6b; --t-atividade: #6bd17a; --t-assessment: #5fb0ff; --t-evento: #ffd84a; --t-aula: #b98bff; --t-aniversario: #ff8fcf; --t-entrevista: #4fd8eb; --t-entrevista-on: #1a1220; --t-aniversario-on: #1a1220; --t-outro: #b49bb0;
+  --t-evento-on: #1a1220; --t-atividade-on: #1a1220; --t-assessment-on: #1a1220; --t-aula-on: #1a1220; --t-prova-on: #1a1220; --t-outro-on: #1a1220;
+  --event: #ffd84a;
+  --heavy: var(--late);
+  --doodle-opacity: 0.16;
+  color-scheme: dark;
+}
+
+[data-theme='laranja'] {
+  --bg: #fff1e2;
+  --surface: #ffffff;
+  --surface-2: #ffddb8;
+  --border: #f2c9a0;
+  --shadow: #f2c9a0;
+  --primary: #f2771f;
+  --on-primary: #ffffff;
+  --text: #3d2210;
+  --muted: #8f6a50;
+  --green: #3e9e4c;
+  --green-soft: #dcf3d4;
+  --green-border: #a6d9a0;
+  --late: #d83a3a;
+  --progress: #1c5cc7;
+  --slot: #a6e1e6; --slot-line: #4fb8c2; --slot-on: #0f3d42;
+  --warn: #b85f00;
+  --t-prova: #d83a3a; --t-atividade: #3e9e4c; --t-assessment: #2f7fd1; --t-evento: #8f5bd8; --t-aula: #14928e; --t-aniversario: #d63384; --t-entrevista: #1f6f8b; --t-outro: #8a6a55;
+  --event: #8f5bd8;
+  --heavy: var(--late);
+  --doodle-opacity: 0.24;
+  color-scheme: light;
+}
+
+:root {
+  --font-pixel: 'Pixelify Sans', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --radius: 4px;
+  --hard-shadow: 0 3px 0 0 var(--shadow);
+}

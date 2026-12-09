@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sons do Flick</title>
+<meta name="claude:search" content="Página de amostras de sons curtos em estilo 8-bit para um app de prazos: concluir uma tarefa, fim do foco e fim da pausa do pomodoro. Cada versão tem um botão de tocar e um de escolher; as escolhas viram um texto para copiar. Visual rosa e pixelado, como um cartucho de videogame fofo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: fofo e brincalhão, como o próprio Flick; frases curtas, em português.
+   IDEA: uma "fita de sons" de videogame: cada som é uma faixa com botão de play.
+   PICTURE: cada faixa desenha suas notas como blocos pixelados (altura = nota), que acendem enquanto toca.
+   COLOUR and TYPE: rosa do tema claro do Flick, ameixa escuro à noite; Press Start 2P nos títulos, Nunito no texto.
+   LAYOUT: três blocos (concluir, fim do foco, fim da pausa), faixas em grade; barra de escolhas para copiar no fim. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff0f5,#1f1420);--card:light-dark(#ffffff,#2b1d2c);--ink:light-dark(#3a2232,#fbe7f0);
+  --muted:light-dark(#8a6578,#c9a6b8);--pink:light-dark(#ec4f8b,#ff7aae);--pink2:light-dark(#ffd1e3,#4a2a42);
+  --line:light-dark(#f3c1d6,#4d3247);--shadow:light-dark(#e6a2c0,#120a12);--on:light-dark(#2fb37a,#5ad59e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;
+  background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:18px 18px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Press Start 2P",monospace;font-weight:400;line-height:1.35;margin:0;text-wrap:balance}
+h1{font-size:clamp(20px,3.4vw,32px);color:var(--pink)}
+h2{font-size:clamp(13px,1.8vw,16px)}
+.lead{max-width:62ch;margin:14px 0 0;color:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:18px}
+.ctl label{display:flex;gap:10px;align-items:center;font-weight:700}
+input[type=range]{accent-color:var(--pink);width:160px}
+section{margin-top:clamp(28px,4vw,44px)}
+.sec-h{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.sec-h p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px;margin-top:16px}
+.tr{background:var(--card);border:3px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px;
+  box-shadow:0 4px 0 var(--shadow);transition:border-color .15s}
+.tr.sel{border-color:var(--pink)}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.name{font-weight:800;font-size:17px}
+.tag{font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--pink2);color:var(--pink);white-space:nowrap}
+.desc{margin:0;color:var(--muted);font-size:14px;flex:1}
+.roll{height:56px;display:flex;align-items:flex-end;gap:3px;padding:6px;background:var(--bg);border-radius:4px;border:2px dashed var(--line)}
+.roll i{flex:1;background:var(--pink2);border-radius:2px;transition:background .05s}
+.roll i.lit{background:var(--pink)}
+.btns{display:flex;gap:8px}
+button{font:inherit;font-weight:800;min-height:44px;padding:0 14px;border-radius:6px;cursor:pointer;border:3px solid var(--pink)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.play{background:var(--pink);color:#fff;flex:1;box-shadow:0 3px 0 var(--shadow)}
+.play:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shadow)}
+.pick{background:var(--card);color:var(--pink)}
+.tr.sel .pick{background:var(--on);border-color:var(--on);color:#fff}
+.out{position:sticky;bottom:0;background:var(--card);border-top:3px solid var(--pink);box-shadow:0 -4px 0 var(--shadow)}
+.out .band{padding-block:14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.out code{flex:1 1 280px;font:700 14px/1.5 Nunito,sans-serif;overflow-wrap:anywhere}
+.note{font-size:14px;color:var(--muted);max-width:70ch}
+@media (prefers-reduced-motion:reduce){.roll i,.tr{transition:none}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Sons do Flick</h1>
+  <p class="lead">Aperte ▶ para ouvir cada versão e ♥ para escolher uma de cada grupo. No clique, compare com o seu som do Uppbeat aberto ao lado. No fim da página aparece o texto com as suas escolhas para me mandar. Todos os sons são gerados na hora, sem arquivo.</p>
+  <div class="ctl">
+    <label for="vol">volume <input id="vol" type="range" min="0" max="100" value="60"></label>
+    <span class="note">Os do app tocam baixinho; aqui dá pra aumentar para comparar melhor.</span>
+  </div>
+  <div id="groups"></div>
+  <section>
+    <div class="sec-h"><h2>Sons da internet</h2></div>
+    <p class="note">Achou algum de que gostou? Me mande o link. Pra poder entrar no Flick, ele precisa ter licença livre (o ideal é CC0, "domínio público"), como os da Freesound com filtro CC0, OpenGameArt ou Kenney. Som de jogo ou de app famoso não pode.</p>
+  </section>
+</div>
+<div class="out"><div class="band">
+  <code id="sum"></code>
+  <button class="play" id="copy" style="flex:none">copiar escolhas</button>
+</div></div>
+<script>
+{
+// notas (Hz)
+const N = {G4:392,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880,B5:987.77,C6:1046.5,D6:1174.66,E6:1318.51,G6:1567.98,C7:2093}
+// cada nota: [frequência, início (s), duração (s), frequência final (deslize, opcional)]
+const GROUPS = [
+  { id:'clique', title:'Clique', sub:'toca baixinho em qualquer botão (menos no de concluir, que tem o seu)', tracks:[
+    // cada toque: [início (s), frequência (Hz), duração (s), volume, chiadinho 0-1]
+    { id:'fiel', name:'apertar e soltar', tag:'mais parecido', kind:'tick', desc:'Um toque fraquinho ao apertar e um "tic" ao soltar, como o do Uppbeat.', ticks:[[0,690,.018,.3,.25],[.062,2000,.014,1,.6]] },
+    { id:'tic', name:'só o tic', kind:'tick', desc:'Só o "tic" de soltar: mais rápido e limpinho.', ticks:[[0,2000,.014,1,.6]] },
+    { id:'abafado', name:'abafado', kind:'tick', desc:'Apertar e soltar, mais grave e com menos chiado: bem macio.', ticks:[[0,480,.022,.35,.1],[.062,1300,.018,.9,.3]] },
+    { id:'bolinha', name:'bolinha', kind:'tick', desc:'Um "pop" redondo, sem chiado nenhum.', ticks:[[0,900,.03,1,0]] },
+  ]},
+  { id:'feito', title:'Concluir um flick', sub:'toca quando você marca algo como feito', tracks:[
+    { id:'plim', name:'plim', tag:'atual', wave:'triangle', desc:'Duas notinhas subindo, rápidas.', notes:[[N.E6,0,.09],[N.G6,.07,.18]] },
+    { id:'moedinha', name:'moedinha', wave:'square', desc:'Aquele "tlin-tlin" de pegar moeda.', notes:[[N.B5,0,.07],[N.E6,.07,.28]] },
+    { id:'bolhinha', name:'bolhinha', wave:'sine', desc:'Um "blup" que sobe, bem macio.', notes:[[380,0,.16,1250]] },
+    { id:'sininho', name:'sininho', wave:'sine', desc:'Três notas juntas, como um sino pequeno.', notes:[[N.C6,0,.7],[N.E6,.02,.65],[N.G6,.04,.6]] },
+    { id:'estrelinha', name:'estrelinha', wave:'triangle', desc:'Escadinha rápida até lá no alto.', notes:[[N.C6,0,.08],[N.E6,.045,.08],[N.G6,.09,.08],[N.C7,.135,.22]] },
+  ]},
+  { id:'foco', title:'Fim do foco', sub:'acabaram os 25 minutos, hora da pausa', tracks:[
+    { id:'arpejo', name:'arpejo', tag:'atual', wave:'triangle', desc:'Quatro notas subindo e um brilhinho no fim.', notes:[[N.C5,0,.12],[N.E5,.11,.12],[N.G5,.22,.12],[N.C6,.33,.32],[N.G6,.5,.25]] },
+    { id:'fanfarrinha', name:'fanfarrinha', wave:'square', desc:'"Tã-tã-tã-tãã!", de vitória.', notes:[[N.G5,0,.09],[N.G5,.12,.09],[N.G5,.24,.09],[N.C6,.36,.45]] },
+    { id:'caixinha', name:'caixinha de música', wave:'sine', desc:'Melodia calminha com notas que ecoam.', notes:[[N.C6,0,.5],[N.G5,.18,.5],[N.E6,.36,.5],[N.D6,.54,.5],[N.C6,.72,.7]] },
+    { id:'levelup', name:'subiu de nível', wave:'square', desc:'Escala inteira subindo bem rápido.', notes:[[N.C5,0,.06],[N.D5,.05,.06],[N.E5,.1,.06],[N.F5,.15,.06],[N.G5,.2,.06],[N.A5,.25,.06],[N.B5,.3,.06],[N.C6,.35,.3]] },
+  ]},
+  { id:'pausa', title:'Fim da pausa', sub:'chamando de volta pro próximo foco', tracks:[
+    { id:'bora', name:'bora?', tag:'atual', wave:'square', desc:'Duas notinhas, como uma pergunta.', notes:[[N.A5,0,.1],[N.C6,.13,.22]] },
+    { id:'toctoc', name:'toc-toc', wave:'triangle', desc:'Duas batidinhas graves e um "oi!" agudo.', notes:[[N.G4,0,.08],[N.G4,.14,.08],[N.C6,.3,.25]] },
+    { id:'despertador', name:'despertador fofo', wave:'sine', desc:'Vai e volta entre duas notas.', notes:[[N.E6,0,.09],[N.C6,.1,.09],[N.E6,.2,.09],[N.C6,.3,.09],[N.E6,.4,.2]] },
+    { id:'hmm', name:'hmm?', wave:'triangle', desc:'Uma nota que desliza pra cima, curiosa.', notes:[[N.C5,0,.12],[N.E5,.14,.28,N.A5]] },
+  ]},
+]
+
+const KEY = 'flick-sons-escolhas'
+let picks = {}
+try { picks = JSON.parse(localStorage.getItem(KEY) || '{}') || {} } catch { picks = {} }
+for (const g of GROUPS) if (!g.tracks.some(t => t.id === picks[g.id])) picks[g.id] = g.tracks[0].id
+
+const vol = document.getElementById('vol')
+let ctx = null
+const audio = () => ctx || (ctx = new (window.AudioContext || window.webkitAudioContext)())
+
+// desenho das notas: altura pela frequência
+const lo = Math.log(350), hi = Math.log(2200)
+const bars = notes => notes.map(n => {
+  if (n.length === 5) n = [n[1]]
+  const h = Math.round(18 + 82 * (Math.log(n[3] || n[0]) - lo) / (hi - lo))
+  return `<i style="height:${Math.max(12, Math.min(100, h))}%"></i>`
+}).join('')
+
+const groupsEl = document.getElementById('groups')
+groupsEl.innerHTML = GROUPS.map(g => `
+  <section>
+    <div class="sec-h"><h2>${g.title}</h2><p>${g.sub}</p></div>
+    <div class="grid">${g.tracks.map(t => `
+      <article class="tr" data-g="${g.id}" data-t="${t.id}">
+        <div class="top"><span class="name">${t.name}</span>${t.tag ? `<span class="tag">${t.tag}</span>` : ''}</div>
+        <p class="desc">${t.desc}</p>
+        <div class="roll" aria-hidden="true">${bars(t.notes || t.ticks)}</div>
+        <div class="btns">
+          <button class="play" data-act="play" aria-label="tocar ${t.name}">▶ tocar</button>
+          <button class="pick" data-act="pick" aria-pressed="false" aria-label="escolher ${t.name}">♥</button>
+        </div>
+      </article>`).join('')}
+    </div>
+  </section>`).join('')
+
+const find = (gid, tid) => GROUPS.find(g => g.id === gid).tracks.find(t => t.id === tid)
+
+function play(track, card) {
+  let a
+  try { a = audio() } catch { return }
+  if (a.state === 'suspended') a.resume()
+  const t0 = a.currentTime + .03
+  const master = a.createGain()
+  const v = (vol.value / 100) * .35
+  master.gain.value = track.wave === 'square' ? v * .5 : v
+  master.connect(a.destination)
+  const cells = card.querySelectorAll('.roll i')
+  if (track.kind === 'tick') {
+    master.gain.value = v * .8
+    track.ticks.forEach(([at, f, dur, g, noise], i) => {
+      const t = t0 + at
+      const o = a.createOscillator(), env = a.createGain()
+      o.type = 'sine'
+      o.frequency.setValueAtTime(f * 1.5, t)
+      o.frequency.exponentialRampToValueAtTime(f, t + dur * .5)
+      env.gain.setValueAtTime(0, t)
+      env.gain.linearRampToValueAtTime(g, t + .001)
+      env.gain.exponentialRampToValueAtTime(.001, t + dur)
+      o.connect(env).connect(master); o.start(t); o.stop(t + dur + .01)
+      if (noise > 0) {
+        const len = Math.ceil(a.sampleRate * dur), nb = a.createBuffer(1, len, a.sampleRate), ch = nb.getChannelData(0)
+        for (let k = 0; k < len; k++) ch[k] = Math.random() * 2 - 1
+        const src = a.createBufferSource(), bp = a.createBiquadFilter(), ng = a.createGain()
+        src.buffer = nb; bp.type = 'bandpass'; bp.frequency.value = f * 2; bp.Q.value = 1.2
+        ng.gain.setValueAtTime(g * noise, t); ng.gain.exponentialRampToValueAtTime(.001, t + dur * .7)
+        src.connect(bp).connect(ng).connect(master); src.start(t)
+      }
+      setTimeout(() => cells[i]?.classList.add('lit'), at * 1000)
+      setTimeout(() => cells[i]?.classList.remove('lit'), at * 1000 + 120)
+    })
+    return
+  }
+  track.notes.forEach(([f, at, dur, f2], i) => {
+    const o = a.createOscillator(), env = a.createGain()
+    o.type = track.wave
+    o.frequency.setValueAtTime(f, t0 + at)
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + at + dur * .8)
+    env.gain.setValueAtTime(0, t0 + at)
+    env.gain.linearRampToValueAtTime(1, t0 + at + .01)
+    env.gain.exponentialRampToValueAtTime(.001, t0 + at + dur)
+    o.connect(env).connect(master)
+    o.start(t0 + at); o.stop(t0 + at + dur + .03)
+    setTimeout(() => cells[i]?.classList.add('lit'), at * 1000)
+    setTimeout(() => cells[i]?.classList.remove('lit'), (at + Math.min(dur, .25)) * 1000)
+  })
+}
+
+const sum = document.getElementById('sum')
+function render() {
+  for (const card of document.querySelectorAll('.tr')) {
+    const on = picks[card.dataset.g] === card.dataset.t
+    card.classList.toggle('sel', on)
+    card.querySelector('.pick').setAttribute('aria-pressed', String(on))
+  }
+  sum.textContent = 'Minhas escolhas: ' + GROUPS.map(g => `${g.title.toLowerCase()} = ${find(g.id, picks[g.id]).name}`).join(' · ')
+  try { localStorage.setItem(KEY, JSON.stringify(picks)) } catch {}
+}
+
+groupsEl.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return
+  const card = b.closest('.tr'), track = find(card.dataset.g, card.dataset.t)
+  if (b.dataset.act === 'play') play(track, card)
+  else { picks[card.dataset.g] = card.dataset.t; render(); play(track, card) }
+})
+
+const copy = document.getElementById('copy')
+copy.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(sum.textContent); copy.textContent = 'copiado ♥' }
+  catch { copy.textContent = 'selecione o texto e copie' }
+  setTimeout(() => { copy.textContent = 'copiar escolhas' }, 2000)
+})
+
+render()
+}
+</script>
+</body>
+</html>

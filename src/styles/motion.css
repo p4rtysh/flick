@@ -1,0 +1,105 @@
+/* ============ Movimento ============
+   Tudo curto (120–280ms) para o app ficar vivo sem atrasar nada.
+   Algumas animações usam steps() para lembrar pixel art. */
+
+:root {
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* ---------- toque: botões, chips, cards ---------- */
+.btn, .chip, .icon-btn, .check, .toggle, .fab, .sidebar .nav, .bottom-nav button, .section-head, .cal-day, .titlebar .ctrl {
+  transition: transform .12s var(--ease-out), box-shadow .12s var(--ease-out), background-color .15s, border-color .15s, color .15s, opacity .15s;
+}
+.btn:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 4px 0 0 var(--shadow); }
+.btn.ghost:not(:disabled):hover, .btn.danger:not(:disabled):hover { box-shadow: 0 2px 0 0 var(--shadow); }
+.btn:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 0 var(--shadow); }
+button.chip:hover { transform: translateY(-1px); border-color: var(--primary); }
+button.chip:active { transform: scale(.94); }
+.icon-btn:hover { border-color: var(--primary); color: var(--primary); }
+.icon-btn:active { transform: scale(.9); }
+.sidebar .nav:hover:not(.on) { transform: translateX(3px); background: color-mix(in srgb, var(--surface-2) 50%, transparent); }
+.bottom-nav button:active { transform: scale(.9); }
+.bottom-nav button.on svg { animation: hop .32s steps(4) 1; }
+.section-head:hover { color: var(--primary); }
+.cal-day:hover:not(.today) { transform: translateY(-1px); }
+
+.item { transition: transform .15s var(--ease-out), box-shadow .15s var(--ease-out), border-color .15s, opacity .2s; }
+.item:hover { transform: translateY(-2px); box-shadow: 0 5px 0 0 var(--shadow); }
+.item:active { transform: translateY(1px); box-shadow: 0 2px 0 0 var(--shadow); }
+.item.selected { animation: select-pulse .3s var(--ease-spring); }
+
+.fab:hover { transform: translateY(-2px) rotate(-4deg); box-shadow: 0 5px 0 0 var(--shadow); }
+.fab:hover svg { transform: rotate(90deg); }
+.fab svg { transition: transform .2s steps(3); }
+.fab:active { transform: translateY(2px) scale(.94); box-shadow: 0 1px 0 0 var(--shadow); }
+
+/* checkbox: "pop" ao marcar */
+.check:hover { border-color: var(--green); }
+.check.on { animation: pop .3s var(--ease-spring); }
+.check.on svg { animation: draw .25s steps(4) both; }
+
+/* card concluído saindo da lista */
+.item.leaving { animation: leave .28s var(--ease-out) forwards; pointer-events: none; }
+
+/* ---------- entradas ----------
+   "backwards" (e não "both"): depois que a animação acaba, nenhum transform fica preso no elemento.
+   Senão, barras com position: fixed lá dentro (botões do rodapé) ficariam fora do lugar. */
+.page-anim { animation: page-in .24s var(--ease-out) backwards; }
+.slide-in { animation: slide-in .26s var(--ease-out) backwards; }
+.panel-anim { animation: fade-up .22s var(--ease-out) backwards; }
+.stagger > * { animation: fade-up .26s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 35ms); }
+
+/* barrinhas da semana crescem ao abrir */
+.bar-stack span { transform-origin: bottom; animation: bar-in .32s steps(4) both; animation-delay: calc(var(--d, 0) * 40ms); }
+
+/* seções que abrem e fecham (altura animada) */
+.collapse { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .26s var(--ease-out), opacity .2s; opacity: 0; }
+.collapse.open { grid-template-rows: 1fr; opacity: 1; }
+.collapse > .inner { overflow: hidden; display: flex; flex-direction: column; gap: 8px; padding: 3px 0 6px; margin: -3px 0 -6px; min-height: 0; }
+.chev { display: flex; transition: transform .2s var(--ease-out); }
+.chev.closed { transform: rotate(-90deg); }
+
+/* modais */
+.modal-back { animation: fade-in .18s ease both; }
+.modal-back .modal { animation: modal-in .24s var(--ease-spring) both; }
+.modal-back.closing { animation: fade-out .16s ease forwards; }
+.modal-back.closing .modal { animation: modal-out .16s ease forwards; }
+
+/* gatinho: pulinho em "degraus" (pixel) */
+.cat-hop { animation: cat-hop 1.6s steps(6) infinite; transform-origin: bottom; }
+.cat-logo { transition: transform .2s steps(3); }
+.logo:hover .cat-logo { transform: translateY(-2px) rotate(-6deg); }
+@keyframes cat-hop { 0%, 60%, 100% { transform: translateY(0); } 75% { transform: translateY(-6px); } 85% { transform: translateY(0) scaleY(.94); } }
+
+/* menus, toasts, selo */
+.menu-pop { animation: menu-in .16s var(--ease-out) both; transform-origin: top right; }
+.toast { animation: toast-in .3s var(--ease-spring) both; }
+.streak, .selo { animation: fade-up .3s var(--ease-out) both; }
+.streak:hover svg, .selo:hover svg { animation: wiggle .4s steps(4) 1; }
+
+.toggle::after { transition: left .18s var(--ease-spring), background-color .15s; }
+.toggle:active::after { width: 18px; }
+
+/* ---------- keyframes ---------- */
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes modal-in { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes modal-out { to { opacity: 0; transform: translateY(8px) scale(.97); } }
+@keyframes menu-in { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes pop { 0% { transform: scale(.7); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes leave { 0% { opacity: 1; transform: none; } 30% { transform: scale(1.02); } 100% { opacity: 0; transform: translateX(28px) scale(.98); } }
+@keyframes bar-in { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
+@keyframes select-pulse { 0% { transform: scale(.99); } 60% { transform: scale(1.01); } 100% { transform: none; } }
+
+/* quem pediu "reduzir movimento" no Windows/iPhone não vê animações */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
+}

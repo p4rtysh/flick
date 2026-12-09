@@ -1,0 +1,77 @@
+# Monta o instalador do Flick no GitHub a cada atualização e publica como "release".
+# O app do PC vê o latest.json da última release e se atualiza sozinho.
+name: Flick para Windows
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'tools/**'
+      - 'supabase/**'
+      - 'widget/**'
+      - 'design/**'
+      - '**.md'
+      - 'atualizar-flick.bat'
+      - 'vercel.json'
+      - '.vercelignore'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - run: npm ci
+
+      # cada montagem ganha um número maior (0.1.N), senão o app não enxerga como versão nova
+      - name: Número da versão
+        shell: bash
+        run: |
+          node -e "const f='src-tauri/tauri.conf.json';const c=require('./'+f);c.version='0.1.${{ github.run_number }}';require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
+        with:
+          args: --config src-tauri/tauri.ci.conf.json
+          tagName: v__VERSION__
+          releaseName: Flick v__VERSION__
+          releaseBody: ${{ github.event.head_commit.message }}
+          releaseDraft: false
+          prerelease: false
+
+      # cópia do latest.json num ramo próprio: o raw.githubusercontent.com responde a qualquer pedido
+      - name: Publica o latest.json no ramo updates
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          D="$RUNNER_TEMP/updates" && mkdir -p "$D" && cd "$D"
+          gh release download "v$V" -R "$GITHUB_REPOSITORY" -p latest.json
+          git init -q -b updates
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json
+          git add latest.json vercel.json
+          git -c user.name=flick-bot -c user.email=actions@github.com commit -qm "v$V"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" updates
