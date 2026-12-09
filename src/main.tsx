@@ -9,18 +9,20 @@ import './styles/theme.css'
 import './styles/app.css'
 import './styles/motion.css'
 import App from './App.tsx'
-import { cachedTheme } from './lib/store'
-import { isTauri } from './lib/platform'
+import { cachedTheme, initCloud } from './lib/store'
+import { isTauri, listenInstallPrompt } from './lib/platform'
 import { finishConnectFromUrl } from './lib/spotify'
 import { restoreVault } from './lib/vault'
 
 document.documentElement.dataset.theme = cachedTheme()
 
-// service worker só no navegador/iPhone (no app do Windows não precisa)
+// service worker só no navegador/celular (no app do Windows não precisa)
+listenInstallPrompt()
 if (!isTauri) import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true }))
 
 // voltou da autorização do Spotify? troca o código pelo token antes de abrir o app
 void Promise.all([finishConnectFromUrl().catch(() => false), restoreVault()]).finally(() => {
+  initCloud()
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <App />

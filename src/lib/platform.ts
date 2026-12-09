@@ -42,3 +42,30 @@ export async function setAutostart(on: boolean) {
   if (on) await a.enable()
   else if (await a.isEnabled()) await a.disable()
 }
+
+// ---------------------------------------------------------------- celular (PWA)
+const ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''
+/** sistema do aparelho, para mostrar o passo a passo certo */
+export const deviceOS: 'ios' | 'android' | 'outro' = /android/i.test(ua) ? 'android'
+  : /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1) ? 'ios' : 'outro'
+/** aberto pelo ícone da tela de início (app instalado), não pelo navegador */
+export const isStandalone = typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true)
+
+type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> }
+let installEvent: InstallEvent | null = null
+const installListeners = new Set<() => void>()
+/** Android/Chrome avisa quando dá para instalar: guardamos o aviso para o botão "instalar o Flick". */
+export function listenInstallPrompt() {
+  if (typeof window === 'undefined' || isTauri) return
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e as InstallEvent; installListeners.forEach((f) => f()) })
+  window.addEventListener('appinstalled', () => { installEvent = null; installListeners.forEach((f) => f()) })
+}
+export const canPromptInstall = () => installEvent != null
+export const onInstallChange = (f: () => void) => { installListeners.add(f); return () => { installListeners.delete(f) } }
+export async function promptInstall() {
+  if (!installEvent) return false
+  await installEvent.prompt()
+  const { outcome } = await installEvent.userChoice
+  installEvent = null; installListeners.forEach((f) => f())
+  return outcome === 'accepted'
+}

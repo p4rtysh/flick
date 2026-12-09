@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Icon } from '../components/PixelIcon'
 import { ListCard, ListRow, Toggle, useIsDesktop } from '../components/ui'
 import { playClick, playSound } from '../lib/sounds'
 import { Accounts } from './Accounts'
 import { useApp } from '../lib/AppContext'
 import { leadLabel } from '../lib/logic'
-import { ensureNotifyPermission, isTauri, notify, setAutostart } from '../lib/platform'
+import { canPromptInstall, deviceOS, ensureNotifyPermission, isStandalone, isTauri, notify, onInstallChange, promptInstall, setAutostart } from '../lib/platform'
 import { TYPE_ICON, TYPE_LABEL, type ItemType, type ThemeName } from '../lib/types'
 import { TimeInput } from '../components/TimeInput'
 import { checkForUpdate, installUpdate, useUpdater } from '../lib/updater'
@@ -65,10 +65,10 @@ export function SettingsPage() {
       <span className="label">notificações</span>
       {perm !== 'granted' && (
         <div className="card col" style={{ gap: 8, borderColor: 'var(--primary)' }}>
-          {perm === 'indisponivel' && <span className="small">Este navegador não deixa o Flick mandar avisos. No iPhone: abra o Flick <b>pelo ícone da tela de início</b> (não pelo Safari), com iOS 16.4 ou mais novo.</span>}
+          {perm === 'indisponivel' && <span className="small">Este navegador não deixa o Flick mandar avisos. {deviceOS === 'ios' ? <>No iPhone: abra o Flick <b>pelo ícone da tela de início</b> (não pelo Safari), com iOS 16.4 ou mais novo.</> : deviceOS === 'android' ? <>No Android: abra o Flick pelo <b>Chrome</b> ou pelo ícone da tela de início.</> : <>Tente outro navegador (Chrome, Edge ou Firefox).</>}</span>}
           {perm === 'default' && <><span className="small">O Flick ainda não tem permissão para mandar avisos aqui. Toque no botão e escolha <b>Permitir</b>.</span>
             <button className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={askPerm}><Icon name="bell" cell={1.5} />permitir avisos</button></>}
-          {perm === 'denied' && <span className="small">Os avisos foram bloqueados. No iPhone: <b>Ajustes → Notificações → Flick</b> → Permitir Notificações.</span>}
+          {perm === 'denied' && <span className="small">Os avisos foram bloqueados. {deviceOS === 'ios' ? <>No iPhone: <b>Ajustes → Notificações → Flick</b> → Permitir Notificações.</> : deviceOS === 'android' ? <>No Android: <b>Configurações → Apps → Flick → Notificações</b> → permitir (ou toque no cadeado ao lado do endereço, no Chrome).</> : <>Clique no cadeado ao lado do endereço e permita as notificações.</>}</span>}
         </div>
       )}
       <ListCard>
@@ -121,12 +121,14 @@ export function SettingsPage() {
     </div>
   )
 
-  const app = isTauri && (
+  const app = (
     <div className="col" style={{ gap: 10 }}>
       <span className="label">aplicativo</span>
       <ListCard>
-        <ListRow icon="monitor" label="Iniciar com o Windows" sub="abre minimizado na bandeja"
-          right={<Toggle on={s.autostart} label="iniciar com o Windows" onChange={async (on) => { await setAutostart(on); void saveSettings({ autostart: on }) }} />} />
+        {isTauri && <ListRow icon="monitor" label="Iniciar com o Windows" sub="abre minimizado na bandeja"
+          right={<Toggle on={s.autostart} label="iniciar com o Windows" onChange={async (on) => { await setAutostart(on); void saveSettings({ autostart: on }) }} />} />}
+        {!isTauri && !isStandalone && <InstallRow />}
+        {!isTauri && isStandalone && <ListRow icon="check" label="Flick instalado" sub="aberto pelo ícone da tela de início" />}
         {isTauri && <VersionRow />}
       </ListCard>
     </div>
@@ -146,7 +148,7 @@ export function SettingsPage() {
         <button className="btn ghost sm grow" onClick={() => setView('justificativas')}><Icon name="note" cell={1.5} />justificativas</button>
         <button className="btn ghost sm grow" onClick={() => setView('regras')}><Icon name="mail" cell={1.5} />regras do Gmail</button>
       </div>
-      {theme}{accounts}{notifications}{leads}</div>
+      {theme}{accounts}{notifications}{leads}{app}</div>
   )
 }
 
@@ -164,4 +166,16 @@ function VersionRow() {
         ? <button className="btn sm" disabled={u.installing} onClick={() => void installUpdate()}>atualizar</button>
         : <button className="btn ghost sm" disabled={u.checking || u.installing} onClick={() => void checkForUpdate()}>procurar agora</button>} />
   )
+}
+
+/** Instalar o PWA: Android/Chrome tem o botão do sistema; no iPhone é pelo Safari (Compartilhar → Adicionar à Tela de Início). */
+function InstallRow() {
+  const [, bump] = useState(0)
+  useEffect(() => onInstallChange(() => bump((n) => n + 1)), [])
+  const sub = canPromptInstall() ? 'vira um ícone na tela de início, como um app'
+    : deviceOS === 'ios' ? 'no Safari: Compartilhar → Adicionar à Tela de Início'
+    : deviceOS === 'android' ? 'no Chrome: menu ⋮ → Instalar app (ou Adicionar à tela inicial)'
+    : 'no navegador: ícone de instalar na barra de endereço'
+  return <ListRow icon="plus" label="Instalar o Flick" sub={sub}
+    right={canPromptInstall() ? <button className="btn sm" onClick={() => void promptInstall()}>instalar</button> : undefined} />
 }

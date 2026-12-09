@@ -40,6 +40,27 @@ fn vault_write(app: AppHandle, data: String) -> Result<(), String> {
     std::fs::rename(tmp, p).map_err(|e| e.to_string())
 }
 
+/// Conexões de OUTRA instalação do Flick neste PC (ex.: uma versão antiga com outro identificador).
+/// Procura `conexoes.json` nas pastas vizinhas à pasta de dados deste app. Devolve (nome da pasta, conteúdo).
+#[tauri::command]
+fn vault_find_others(app: AppHandle) -> Result<Vec<(String, String)>, String> {
+    let mine = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let Some(parent) = mine.parent() else { return Ok(vec![]) };
+    let mut out = vec![];
+    for entry in std::fs::read_dir(parent).map_err(|e| e.to_string())?.flatten() {
+        let dir = entry.path();
+        if dir == mine || !dir.is_dir() { continue }
+        let f = dir.join("conexoes.json");
+        if let Ok(text) = std::fs::read_to_string(&f) {
+            // só aceita o formato do Flick: um objeto JSON com chaves "flick.*"
+            if text.trim_start().starts_with('{') && text.contains("\"flick.") {
+                out.push((entry.file_name().to_string_lossy().into_owned(), text));
+            }
+        }
+    }
+    Ok(out)
+}
+
 /// "Atualizar Flick" na bandeja: mostra a janela e pede para a tela procurar a versão nova
 /// (a atualização em si vem pronta do GitHub, pelo plugin updater).
 fn ask_update(app: &AppHandle) {
@@ -68,7 +89,8 @@ pub fn run() {
             media::media_now,
             media::media_control,
             vault_read,
-            vault_write
+            vault_write,
+            vault_find_others
         ])
         .setup(|app| {
             let open = MenuItem::with_id(app, "open", "Abrir Flick", true, None::<&str>)?;

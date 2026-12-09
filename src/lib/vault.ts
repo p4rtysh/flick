@@ -2,7 +2,7 @@ import { isTauri } from './platform'
 import type { CustomRule } from './types'
 
 /** Conexões guardadas também num arquivo do Flick (a memória da janela muda entre o modo dev e o app instalado). */
-const KEYS = ['flick.google', 'flick.notion', 'flick.mailcache']
+const KEYS = ['flick.google', 'flick.notion', 'flick.mailcache', 'flick.supabase']
 /** cópia dos ajustes do modo dev (para recuperar regras do Gmail que se perderam) */
 const DEV_SETTINGS = 'flick.devSettings'
 const DEV_RULES_DONE = 'flick.devRulesImported'
@@ -63,5 +63,14 @@ export async function takeDevRules(current: CustomRule[]): Promise<CustomRule[]>
     const lost = (dev.rules ?? []).filter((r) => r?.id && !have.has(r.id) && !names.has(r.name.trim().toLowerCase()))
     await write({ ...file, [DEV_RULES_DONE]: new Date().toISOString() })
     return lost
+  } catch { return [] }
+}
+
+/** Arquivos de conexões de OUTRAS instalações do Flick neste PC (ver vault_find_others no Rust). */
+export async function findOtherVaults(): Promise<{ folder: string; data: Record<string, string> }[]> {
+  if (!isTauri) return []
+  try {
+    const found = await invoke<[string, string][]>('vault_find_others')
+    return found.flatMap(([folder, text]) => { try { return [{ folder, data: JSON.parse(text) as Record<string, string> }] } catch { return [] } })
   } catch { return [] }
 }

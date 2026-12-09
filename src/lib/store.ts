@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { readCloudConfig } from './cloud'
 import { DEFAULT_SETTINGS, type ExternalItem, type Item, type NewItem, type Settings, type StudySession } from './types'
 import { addDays, startOfDay } from './logic'
 import type { Book, ReadingLog } from './books'
@@ -215,11 +216,16 @@ class SupabaseStore implements Store {
 }
 
 // ---------------------------------------------------------------- escolha
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
-export const supabase: SupabaseClient | null = url && key ? createClient(url, key) : null
+// o Supabase que a pessoa conectou neste aparelho (Ajustes → Conexões → Sincronização); trocar recarrega o app.
+// initCloud() roda no main.tsx depois de restoreVault (no PC o endereço pode estar só no arquivo do app).
+export let supabase: SupabaseClient | null = null
+export let remoteStore: SupabaseStore | null = null
+export function initCloud() {
+  const cloud = readCloudConfig()
+  supabase = cloud ? createClient(cloud.url, cloud.key) : null
+  remoteStore = supabase ? new SupabaseStore(supabase) : null
+}
 export const localStore = new LocalStore()
-export const remoteStore = supabase ? new SupabaseStore(supabase) : null
 
 /** Tema salvo, lido antes de carregar o resto (evita "piscar" no tema errado). */
 export function cachedTheme(): Settings['theme'] {

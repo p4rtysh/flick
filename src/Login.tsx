@@ -3,6 +3,7 @@ import { Icon } from './components/PixelIcon'
 import { Pattern } from './components/Pattern'
 import { Cat } from './components/Cat'
 import { supabase } from './lib/store'
+import { CloudSetup } from './components/CloudSetup'
 
 /** Entrar com e-mail e senha (sem e-mail de confirmação: desligue "Confirm email" no Supabase). */
 export function Login({ onLocal }: { onLocal: () => void }) {
@@ -13,11 +14,12 @@ export function Login({ onLocal }: { onLocal: () => void }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [info, setInfo] = useState<string | null>(null)
+  const [cloudForm, setCloudForm] = useState(false)
 
   const traduz = (m: string) =>
     /invalid login credentials/i.test(m) ? 'E-mail ou senha incorretos.'
       : /already registered|already exists/i.test(m) ? 'Essa conta já existe. Use "entrar".'
-      : /email not confirmed/i.test(m) ? 'O Supabase está pedindo confirmação por e-mail. Desligue "Confirm email" (veja o README, passo 4).'
+      : /email not confirmed/i.test(m) ? 'O Supabase está pedindo confirmação por e-mail. Desligue "Confirm email" em Authentication → Sign In / Providers → Email.'
       : /signups not allowed|signup.*disabled/i.test(m) ? 'Criar conta está desligado no Supabase. Use "entrar".'
       : /password should be at least/i.test(m) ? 'A senha precisa ter pelo menos 6 caracteres.'
       : m
@@ -53,8 +55,10 @@ export function Login({ onLocal }: { onLocal: () => void }) {
           {error && <span className="error">{error}</span>}
           {info && <span className="warn small">{info}</span>}
           <button className="btn ghost sm" onClick={onLocal}>usar sem conta (só neste aparelho)</button>
+          <button className="link-btn small muted" style={{ alignSelf: 'center' }} onClick={() => setCloudForm(true)}>trocar o Supabase deste aparelho</button>
         </div>
       </div>
+      {cloudForm && <CloudSetup onClose={() => setCloudForm(false)} />}
     </>
   )
 }

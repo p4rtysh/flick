@@ -1,11 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { findOtherVaults } from '../lib/vault'
 import { Icon } from '../components/PixelIcon'
+import { CloudSetup } from '../components/CloudSetup'
+import { readCloudConfig } from '../lib/cloud'
 import { Toggle, useAnimatedClose, useIsDesktop } from '../components/ui'
 import { useApp } from '../lib/AppContext'
 import { isTauri } from '../lib/platform'
 import { forgetAccess, redirectUri, startConnect } from '../lib/spotify'
 import { addGoogleAccount, canConnectGoogle, loadAccounts, patchAccount, removeGoogleAccount, type GoogleAccount } from '../lib/integrations/google'
-import { claimUnclaimed, dismissedFor, dismissOrphansFor, dismissUnclaimedFor, orphanItems, orphansDismissedFor, unclaimedSummary } from '../lib/connections'
+import { importConnections, importedOtherVault, otherVaultSummary, skipOtherVault, claimUnclaimed, dismissedFor, dismissOrphansFor, dismissUnclaimedFor, orphanItems, orphansDismissedFor, unclaimedSummary } from '../lib/connections'
 import { getDatabase, guessMapping, loadNotionDbs, parseDatabaseId, patchNotionDb, removeNotionDb, saveNotionDb, type NotionConfig, type NotionMapping, type NotionProp } from '../lib/integrations/notion'
 
 export function ago(iso: string | null) {
@@ -20,18 +23,32 @@ export function ago(iso: string | null) {
 export function Accounts() {
   const { syncNow, syncing, lastSync, bumpIntegrations, integrationsTick, store, settings, saveSettings, connOwner, items, deleteForever } = useApp()
   const old = dismissedFor(connOwner) ? null : unclaimedSummary()
+  const [editing, setEditing] = useState<string | null>(null)
+  const [notionForm, setNotionForm] = useState<NotionConfig | 'new' | null>(null)
+  const [googleForm, setGoogleForm] = useState<GoogleAccount | 'new' | null>(null)
+  const [cloudForm, setCloudForm] = useState(false)
+  // conexões de outra instalação do Flick neste PC (ex.: a versão antiga): oferece trazer, uma vez
+  const [other, setOther] = useState<{ data: Record<string, string>; google: number; notion: number } | null>(null)
+  const [otherChecked, setOtherChecked] = useState(() => !isTauri || importedOtherVault())
+  useEffect(() => {
+    if (otherChecked) return
+    void findOtherVaults().then((list) => {
+      setOtherChecked(true)
+      const best = list.map((v) => ({ data: v.data, ...otherVaultSummary(v.data) })).sort((a, b) => b.google + b.notion - (a.google + a.notion))[0]
+      if (best && best.google + best.notion > 0) setOther(best)
+    })
+  }, [])
+  const bringOther = async () => { if (!other) return; importConnections(other.data); setOther(null); bumpIntegrations(); await syncNow() }
   // sobras de contas de e-mail que não estão conectadas aqui (só depois de resolver o aviso acima)
   // só no PC: as conexões de e-mail/Agenda moram no app do Windows; no celular a lista é sempre vazia
   // e TODOS os prazos de e-mail/Agenda pareceriam sobras (bug de 09/12/2026)
-  const orphans = !isTauri || old || orphansDismissedFor(connOwner) ? [] : orphanItems(items, loadAccounts().map((a) => a.email))
+  // e nunca antes de saber se há conexões de outra instalação para trazer (senão ofereceria apagar prazos de verdade)
+  const orphans = !isTauri || !otherChecked || other || old || orphansDismissedFor(connOwner) ? [] : orphanItems(items, loadAccounts().map((a) => a.email))
   const purge = async () => {
     const all = orphanItems(await store.list(true), loadAccounts().map((a) => a.email)) // inclui os já escondidos
     if (!confirm(`Apagar de vez ${all.length} ${all.length === 1 ? 'prazo' : 'prazos'}? Não dá pra desfazer.`)) return
     await deleteForever(all.map((i) => i.id))
   }
-  const [editing, setEditing] = useState<string | null>(null)
-  const [notionForm, setNotionForm] = useState<NotionConfig | 'new' | null>(null)
-  const [googleForm, setGoogleForm] = useState<GoogleAccount | 'new' | null>(null)
   void integrationsTick
   const accounts = loadAccounts()
   const notionDbs = loadNotionDbs()
@@ -51,9 +68,18 @@ export function Accounts() {
           </div>
         </div>
       )}
+      {other && (
+        <div className="card flat col" style={{ borderColor: 'var(--warn)', padding: '12px 14px', gap: 8 }}>
+          <span style={{ fontSize: 14 }}>Achei conexões de outra instalação do Flick neste PC: {[other.google && `${other.google} ${other.google === 1 ? 'conta de e-mail' : 'contas de e-mail'}`, other.notion && `${other.notion} ${other.notion === 1 ? 'banco do Notion' : 'bancos do Notion'}`].filter(Boolean).join(' e ')}. Trazer para cá? Cada uma volta para a mesma conta do Flick de onde veio.</span>
+          <div className="row" style={{ gap: 8 }}>
+            <button className="btn sm" onClick={() => void bringOther()}>trazer</button>
+            <button className="btn sm ghost" onClick={() => { skipOtherVault(); setOther(null) }}>agora não</button>
+          </div>
+        </div>
+      )}
       {orphans.length > 0 && (
         <div className="card flat col" style={{ borderColor: 'var(--warn)', padding: '12px 14px', gap: 8 }}>
-          <span style={{ fontSize: 14 }}>{orphans.length === 1 ? 'Há 1 prazo que veio' : `Há ${orphans.length} prazos que vieram`} de contas de e-mail ou Agenda que não estão conectadas nesta conta do Flick.</span>
+          <span style={{ fontSize: 14 }}>{orphans.length === 1 ? 'Há 1 prazo que veio' : `Há ${orphans.length} prazos que vieram`} de contas de e-mail ou Agenda que não estão conectadas nesta conta do Flick. Se você usa essas contas em outro PC, conecte elas aqui em vez de apagar.</span>
           <div className="row" style={{ gap: 8 }}>
             <button className="btn sm" style={{ background: 'var(--late)', borderColor: 'var(--late)' }} onClick={() => void purge()}><Icon name="trash" cell={1.5} />apagar {orphans.length === 1 ? 'esse prazo' : `esses ${orphans.length}`}</button>
             <button className="btn sm ghost" onClick={() => { dismissOrphansFor(connOwner); bumpIntegrations() }}>deixar como estão</button>
@@ -140,14 +166,15 @@ export function Accounts() {
         <div>
           <span className="icon-box sm"><Icon name="monitor" cell={1.5} /></span>
           <div className="grow col" style={{ gap: 1 }}><span style={{ fontWeight: 500, fontSize: 14 }}>Sincronização</span>
-            <span className="muted small">{store.kind === 'supabase' ? 'conectado ao Supabase (PC + celular)' : 'só neste aparelho (modo local)'}</span></div>
-          {store.kind === 'supabase' ? <span className="chip sm ok">ativa</span> : <span className="chip sm soft">local</span>}
+            <span className="muted small">{store.kind === 'supabase' ? 'conectado ao seu Supabase (PC + celular)' : readCloudConfig() ? 'seu Supabase está conectado, mas você está usando sem conta' : 'só neste aparelho · conecte seu Supabase para ver no PC e no celular'}</span></div>
+          <button className={'btn sm' + (readCloudConfig() ? ' ghost' : '')} onClick={() => setCloudForm(true)}>{readCloudConfig() ? 'ajustar' : 'conectar'}</button>
         </div>
       </div>
       {lastSync && (lastSync.created > 0 || lastSync.errors.length > 0) && (
         <span className={'small ' + (lastSync.errors.length ? 'late' : 'green')}>
           {lastSync.created > 0 && `${lastSync.created} prazo(s) novo(s) na última sincronização. `}{lastSync.errors.join(' · ')}</span>)}
       {notionForm && <NotionSetup key={notionForm === 'new' ? 'new' : notionForm.databaseId} db={notionForm === 'new' ? null : notionForm} onClose={() => setNotionForm(null)} />}
+      {cloudForm && <CloudSetup onClose={() => setCloudForm(false)} />}
       {googleForm && <GoogleSetup account={googleForm === 'new' ? null : googleForm} onClose={() => setGoogleForm(null)} />}
     </div>
   )

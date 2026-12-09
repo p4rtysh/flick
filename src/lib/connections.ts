@@ -80,3 +80,39 @@ export function orphanItems<T extends { source: string; account: string | null }
 }
 export const orphansDismissedFor = (owner: string, ls: Storage = localStorage) => ls.getItem(`flick.orphansDismissed.${owner}`) === '1'
 export const dismissOrphansFor = (owner: string, ls: Storage = localStorage) => ls.setItem(`flick.orphansDismissed.${owner}`, '1')
+
+// ---------------------------------------------------------------- outra instalação do Flick no mesmo PC
+const countList = (v?: string | null) => { try { const x = v ? JSON.parse(v) : []; return Array.isArray(x) ? x.length : x ? 1 : 0 } catch { return 0 } }
+
+/** Quantas contas de e-mail e bancos do Notion o arquivo de outra instalação tem (em todos os pacotes). */
+export function otherVaultSummary(other: Record<string, string>): { google: number; notion: number } {
+  const packs: Record<string, string>[] = [other]
+  for (const [k, v] of Object.entries(other)) if (k.startsWith(STASH_PREFIX)) { try { packs.push(JSON.parse(v)) } catch { /* */ } }
+  return {
+    google: packs.reduce((n, p) => n + countList(p['flick.google']), 0),
+    notion: packs.reduce((n, p) => n + countList(p['flick.notion']), 0),
+  }
+}
+
+/** Traz as conexões de outra instalação. Cada pacote volta para a MESMA conta do Flick de antes
+ *  (mesmo Supabase = mesmo id): o da conta aberta agora entra direto; os outros esperam guardados.
+ *  Nunca apaga nada que já existe aqui. */
+export function importConnections(other: Record<string, string>, ls: Storage = localStorage) {
+  const oldOwner = other[OWNER_KEY] || UNCLAIMED
+  const cur = ls.getItem(OWNER_KEY)
+  const pack: Record<string, string> = {}
+  for (const k of CONN_KEYS) if (!isEmpty(other[k] ?? null)) pack[k] = other[k]
+  if (Object.keys(pack).length) {
+    if (oldOwner === cur) { for (const [k, v] of Object.entries(pack)) if (isEmpty(ls.getItem(k))) ls.setItem(k, v) }
+    else if (!ls.getItem(stashKey(oldOwner))) ls.setItem(stashKey(oldOwner), JSON.stringify(pack))
+  }
+  for (const [k, v] of Object.entries(other)) {
+    if (!k.startsWith(STASH_PREFIX) || ls.getItem(k)) continue
+    if (k === stashKey(cur ?? '')) { try { for (const [ck, cv] of Object.entries(JSON.parse(v) as Record<string, string>)) if (CONN_KEYS.includes(ck) && isEmpty(ls.getItem(ck))) ls.setItem(ck, cv) } catch { /* */ } }
+    else ls.setItem(k, v)
+  }
+  ls.setItem('flick.importedOtherVault', new Date().toISOString())
+  persistVault()
+}
+export const importedOtherVault = (ls: Storage = localStorage) => !!ls.getItem('flick.importedOtherVault')
+export const skipOtherVault = (ls: Storage = localStorage) => ls.setItem('flick.importedOtherVault', 'não')
