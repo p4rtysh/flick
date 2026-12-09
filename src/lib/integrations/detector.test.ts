@@ -46,14 +46,14 @@ describe('detect', () => {
     const d = detect(mail({ from: 'amiga@gmail.com', subject: 'oi!', body: 'vamos sair sábado?' }), DEFAULT_SETTINGS)
     expect(d.match).toBe(false)
   })
-  it('regra própria da faculdade (exemplo ligado)', () => {
+  it('regra própria (exemplo ligado)', () => {
     const s = { ...DEFAULT_SETTINGS, rules: DEFAULT_SETTINGS.rules.map((r) => (r.id === 'r1' ? { ...r, on: true } : r)) }
-    const d = detect(mail({ from: 'avisos@suafaculdade.edu.br', subject: 'Nova atividade disponível', body: 'Entrega até 14/12' }), s)
+    const d = detect(mail({ from: 'avisos@exemplo.com', subject: 'Nova atividade disponível', body: 'Entrega até 14/12' }), s)
     expect(d.match).toBe(true); expect(d.type).toBe('atividade'); expect(fmt(d.due)).toBe('14/12 23:59')
   })
   it('regra restrita a outra conta não vale', () => {
     const s = { ...DEFAULT_SETTINGS, detector: { ...DEFAULT_SETTINGS.detector, on: false }, rules: DEFAULT_SETTINGS.rules.map((r) => ({ ...r, on: true, account: 'exemplo.tres@gmail.com' })) }
-    const d = detect(mail({ from: 'avisos@suafaculdade.edu.br', subject: 'Nova atividade' }), s)
+    const d = detect(mail({ from: 'avisos@exemplo.com', subject: 'Nova atividade' }), s)
     expect(d.match).toBe(false)
   })
   it('sem prazo escrito: 3 dias e pede confirmação', () => {

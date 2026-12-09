@@ -295,7 +295,7 @@ function GoogleSetup({ account, onClose: onClosed }: { account: GoogleAccount | 
 
         <div className={desk ? 'two-col' : 'col'} style={{ gap: 12 }}>
           <label className="field"><L>e-mail</L><span className="input"><Icon name="mail" /><input value={email} disabled={!!account} onChange={(e) => setEmail(e.target.value)} placeholder="voce@gmail.com" /></span></label>
-          <label className="field"><L>apelido</L><span className="input"><input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="ex.: vagas, faculdade" /></span></label>
+          <label className="field"><L>apelido</L><span className="input"><input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="ex.: pessoal, trabalho" /></span></label>
         </div>
 
         <div className="notice" style={{ flexDirection: 'column', gap: 4 }}>

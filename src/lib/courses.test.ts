@@ -22,7 +22,7 @@ describe('cursos', () => {
     expect(courseOf(mk({ title: 'Aula de inglês', type: 'aula' }), c)?.id).toBe('ingles')
     expect(courseOf(mk({ title: 'Comprar pão' }), c)).toBeNull()
   })
-  it('padrão para todos: só Faculdade e Por conta própria', () => expect(DEFAULT_COURSES.map((x) => x.id)).toEqual(['faculdade', 'livre']))
+  it('padrão para todos: só Por conta própria', () => expect(DEFAULT_COURSES.map((x) => x.id)).toEqual(['livre']))
   it('curso escolhido na mão vence; "nenhum" tira do curso', () => {
     expect(courseOf(mk({ title: 'Trabalho de Java', course: 'livre' }), c)?.id).toBe('livre')
     expect(courseOf(mk({ title: 'Trabalho de Java', course: '' }), c)).toBeNull()

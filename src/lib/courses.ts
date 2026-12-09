@@ -1,5 +1,6 @@
-// Cursos da aba Estudos: cada prazo pode pertencer a um curso (faculdade, Java, inglês, por conta própria...).
-// Se o prazo não tem curso marcado, o Flick descobre pela origem (ex.: uma conexão personalizada da faculdade) ou por palavras do título.
+// Cursos da aba Estudos: cada prazo pode pertencer a um curso (escola, idioma, curso online, por conta própria...).
+// Padrão neutro: só "Por conta própria" (o Flick é para qualquer pessoa, não só universitários); cada um cria os seus.
+// Se o prazo não tem curso marcado, o Flick descobre pela origem (ex.: uma conexão personalizada) ou por palavras do título.
 import { isEventType, type Item } from './types'
 
 export type CourseKind = 'curso' | 'livre' // livre = estudo por conta própria (meta de horas por semana)
@@ -21,7 +22,6 @@ export type Course = {
 export const COURSE_COLORS = ['var(--t-assessment)', 'var(--t-prova)', 'var(--t-aula)', 'var(--t-atividade)', 'var(--t-evento)', 'var(--t-entrevista)', 'var(--t-aniversario)', 'var(--t-outro)']
 
 export const DEFAULT_COURSES: Course[] = [
-  { id: 'faculdade', name: 'Faculdade', color: 'var(--t-assessment)', link: null, keywords: ['faculdade'], kind: 'curso' },
   { id: 'livre', name: 'Por conta própria', color: 'var(--t-atividade)', link: null, keywords: [], kind: 'livre', weeklyGoalH: 5 },
 ]
 

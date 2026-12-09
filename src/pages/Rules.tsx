@@ -77,7 +77,7 @@ function RuleForm({ onSave, onCancel }: { onSave: (r: CustomRule) => void; onCan
   const set = (p: Partial<CustomRule>) => setR({ ...r, ...p })
   return (
     <div className="card pad col" style={{ gap: 10 }}>
-      <span className="input"><input placeholder="nome da regra (ex.: Faculdade)" value={r.name} onChange={(e) => set({ name: e.target.value })} /></span>
+      <span className="input"><input placeholder="nome da regra (ex.: Trabalho)" value={r.name} onChange={(e) => set({ name: e.target.value })} /></span>
       <div className="row">
         <span className="input" style={{ width: 140 }}><select value={r.field} onChange={(e) => set({ field: e.target.value as CustomRule['field'] })}><option value="from">remetente</option><option value="subject">assunto</option></select></span>
         <span className="input grow"><input placeholder="contém..." value={r.contains} onChange={(e) => set({ contains: e.target.value })} /></span>

@@ -167,7 +167,7 @@ export const DEFAULT_SETTINGS: Settings = {
     ignore: ['newsletter', 'vagas recomendadas', 'promoção'],
   },
   rules: [
-    { id: 'r1', name: 'Faculdade (exemplo: troque pelo e-mail da sua)', field: 'from', contains: '@suafaculdade.edu.br', type: 'atividade', priority: 2, on: false },
+    { id: 'r1', name: 'Exemplo: troque pelo e-mail de quem te manda prazos', field: 'from', contains: '@exemplo.com', type: 'atividade', priority: 2, on: false },
     { id: 'r2', name: 'Eventos e palestras', field: 'subject', contains: 'palestra', type: 'evento', priority: 3, on: false },
   ],
 }
