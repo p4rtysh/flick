@@ -1,15 +1,43 @@
 // Flick: widget para o iPhone (app Scriptable, grátis na App Store).
-// Este arquivo é gerado no build: as chaves abaixo já vêm preenchidas
-// em https://SEU-FLICK.vercel.app/widget.js
-// Mostra os próximos prazos pendentes. Seu e-mail e senha ficam no
-// Keychain do iPhone (cofre do sistema), nunca dentro deste arquivo.
+// Baixe em https://SEU-FLICK.vercel.app/widget.js
+// Mostra os próximos prazos pendentes. Na primeira vez, pede o código do Flick
+// (app → ajustes → conexões → Sincronização → ajustar → copiar código), o seu
+// e-mail e a senha. Tudo fica no Keychain do iPhone (cofre do sistema), nunca neste arquivo.
 
-const SUPABASE_URL = '__SUPABASE_URL__'
-const SUPABASE_KEY = '__SUPABASE_ANON_KEY__'
+// cada pessoa usa o próprio Supabase: vazio aqui = pergunta o código na primeira vez
+let SUPABASE_URL = '__SUPABASE_URL__'
+let SUPABASE_KEY = '__SUPABASE_ANON_KEY__'
 const FLICK_URL = '__FLICK_URL__'
 
 const KC = 'flick.widget.auth'
 const KC_CACHE = 'flick.widget.cache'
+const KC_CLOUD = 'flick.widget.cloud'
+
+// ---------- qual Supabase (código "flick1:" copiado do app) ----------
+function parseCode(raw) {
+  const s = raw.trim()
+  if (!s.startsWith('flick1:')) return null
+  try { const j = JSON.parse(Data.fromBase64String(s.slice(7)).toRawString()); return j.u && j.k ? { url: j.u, key: j.k } : null } catch (e) { return null }
+}
+async function cloud() {
+  if (SUPABASE_URL && !SUPABASE_URL.startsWith('__')) return true
+  if (!Keychain.contains(KC_CLOUD)) {
+    if (config.runsInWidget) return false
+    const a = new Alert()
+    a.title = 'Conectar o Flick'
+    a.message = 'No app do Flick: ajustes → conexões → Sincronização → ajustar → copiar código. Cole aqui (começa com flick1:).'
+    a.addTextField('flick1:...')
+    a.addAction('conectar')
+    a.addCancelAction('cancelar')
+    if ((await a.present()) === -1) return false
+    const c = parseCode(a.textFieldValue(0))
+    if (!c) throw new Error('Esse não é o código do Flick. Ele começa com "flick1:".')
+    Keychain.set(KC_CLOUD, JSON.stringify(c))
+  }
+  const c = JSON.parse(Keychain.get(KC_CLOUD))
+  SUPABASE_URL = c.url; SUPABASE_KEY = c.key
+  return true
+}
 
 // ---------- cores (tema claro / escuro do Flick) ----------
 const C = {
@@ -52,6 +80,7 @@ async function askLogin() {
 }
 
 async function token() {
+  if (!(await cloud())) return null
   if (!Keychain.contains(KC)) return config.runsInWidget ? null : askLogin()
   const saved = JSON.parse(Keychain.get(KC))
   let j
@@ -183,7 +212,7 @@ if (config.runsInWidget) {
   if (err) {
     const a = new Alert(); a.title = 'Flick'; a.message = err
     a.addAction('ok'); a.addDestructiveAction('sair da conta')
-    if ((await a.present()) === 1) { Keychain.remove(KC); if (Keychain.contains(KC_CACHE)) Keychain.remove(KC_CACHE) }
+    if ((await a.present()) === 1) { for (const k of [KC, KC_CACHE, KC_CLOUD]) if (Keychain.contains(k)) Keychain.remove(k) }
   }
   const w = await build(items, err)
   await w.presentLarge()

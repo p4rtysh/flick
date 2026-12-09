@@ -17,6 +17,9 @@ export function CloudSetup({ onClose: onClosed }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [copied, setCopied] = useState(false)
+  // sem Supabase ainda: primeiro "colar o código" (quem já usa em outro aparelho); criar um projeto novo fica num passo à parte
+  const [fresh, setFresh] = useState(false)
+  const [code, setCode] = useState('')
 
   // colou o código de outro aparelho em qualquer campo? preenche os dois
   const paste = (v: string, set: (s: string) => void) => {
@@ -24,11 +27,21 @@ export function CloudSetup({ onClose: onClosed }: { onClose: () => void }) {
     if (c) { setUrl(c.url); setKey(c.key); setMsg({ ok: true, text: 'Código reconhecido! Agora é só conectar.' }) } else set(v)
   }
 
-  async function connect() {
-    const problem = checkCloudInput(url, key)
+  // colou no campo do código: se for válido, já conecta
+  const pasteCode = (v: string) => {
+    setCode(v)
+    const c = parseCloudCode(v)
+    if (c) { setUrl(c.url); setKey(c.key); void connect(c) }
+    else if (v.trim()) setMsg({ ok: false, text: 'Isso não parece o código do Flick. Ele começa com "flick1:".' })
+    else setMsg(null)
+  }
+
+  async function connect(given?: { url: string; key: string }) {
+    const u = given?.url ?? url, k = given?.key ?? key
+    const problem = checkCloudInput(u, k)
     if (problem) { setMsg({ ok: false, text: problem }); return }
-    setBusy(true); setMsg(null)
-    const c = { url: normalizeUrl(url), key: key.trim() }
+    setBusy(true); setMsg({ ok: true, text: 'Testando a conexão...' })
+    const c = { url: normalizeUrl(u), key: k.trim() }
     const t = await testCloud(c)
     setBusy(false)
     if (!t.ok) { setMsg({ ok: false, text: t.error }); return }
@@ -54,29 +67,41 @@ export function CloudSetup({ onClose: onClosed }: { onClose: () => void }) {
 
         <span className="muted" style={{ fontSize: 14 }}>Com um Supabase seu (gratuito), o PC e o celular veem os mesmos prazos. Seus dados ficam no <b>seu</b> projeto: ninguém mais tem acesso.</span>
 
-        {!cur && (
+        {!cur && !fresh && (<>
+          <div className="col" style={{ gap: 6 }}>
+            <span className="pixel" style={{ fontSize: 12 }}>JÁ USA O FLICK EM OUTRO APARELHO?</span>
+            <span className="input"><Icon name="link" /><input autoFocus value={code} onChange={(e) => pasteCode(e.target.value)} placeholder="cole o código aqui" autoComplete="off" spellCheck={false} /></span>
+            <span className="small muted">No outro aparelho: <b>Ajustes → Conexões → Sincronização → ajustar → copiar código</b>.</span>
+          </div>
+          {msg && <span className={'small ' + (msg.ok ? 'green' : 'error')}>{msg.text}</span>}
+          <span className="or-line">ou</span>
+          <button className="btn ghost block" onClick={() => { setFresh(true); setMsg(null) }}>é a minha primeira vez: criar meu Supabase (uns 5 min)</button>
+        </>)}
+
+        {!cur && fresh && (
           <div className="notice" style={{ flexDirection: 'column', gap: 4 }}>
-            <span className="pixel" style={{ fontSize: 12 }}>PRIMEIRA VEZ? (UNS 5 MINUTOS)</span>
-            <span><b>1.</b> Crie um projeto grátis em <b>supabase.com</b>.</span>
+            <span className="pixel" style={{ fontSize: 12 }}>CRIAR SEU SUPABASE (UNS 5 MINUTOS)</span>
+            <span><b>1.</b> Crie uma conta e um projeto grátis em <a href="https://supabase.com/dashboard/new" target="_blank" rel="noreferrer"><b>supabase.com</b></a>.</span>
             <span><b>2.</b> Em <b>SQL Editor</b>, cole o conteúdo do <a href={SQL_URL} target="_blank" rel="noreferrer">arquivo flick.sql</a> (copie tudo) e clique em <b>Run</b>.</span>
             <span><b>3.</b> Em <b>Authentication → Sign In / Providers → Email</b>, desligue <b>"Confirm email"</b>.</span>
             <span><b>4.</b> Em <b>Project Settings → API Keys</b>, copie o endereço e a chave <b>pública</b> ("publishable" ou "anon") e cole abaixo.</span>
-            <span className="small muted">Já conectou em outro aparelho? Lá, em Conexões → Sincronização, toque em "copiar código" e cole o código aqui em qualquer campo.</span>
+            <button className="link-btn small muted" style={{ alignSelf: 'flex-start' }} onClick={() => { setFresh(false); setMsg(null) }}>‹ voltar: já tenho um código</button>
           </div>
         )}
 
+        {(cur || fresh) && (<>
         <label className="field"><L>endereço do projeto (Project URL)</L>
           <span className="input"><Icon name="link" /><input value={url} onChange={(e) => paste(e.target.value, setUrl)} placeholder="https://abcdefgh.supabase.co" autoComplete="off" spellCheck={false} /></span></label>
         <label className="field"><L>chave pública (publishable ou anon)</L>
           <span className="input"><input value={key} onChange={(e) => paste(e.target.value, setKey)} placeholder="sb_publishable_..." autoComplete="off" spellCheck={false} /></span></label>
         <span className="small muted">Nunca cole a chave <b>secreta</b> ("secret" ou "service_role"): o Flick recusa.</span>
-
         {msg && <span className={'small ' + (msg.ok ? 'green' : 'error')}>{msg.text}</span>}
         <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
           <button className="btn" disabled={busy || !url.trim() || !key.trim()} onClick={() => void connect()}>{busy ? 'testando...' : cur ? 'salvar' : 'testar e conectar'}</button>
           {cur && <button className="btn ghost" onClick={() => void copyCode()}><Icon name="link" cell={1.5} />{copied ? 'copiado!' : 'copiar código para outro aparelho'}</button>}
           {cur && <button className="btn ghost" onClick={disconnect}>usar só este aparelho</button>}
         </div>
+        </>)}
       </div>
     </div>
   )

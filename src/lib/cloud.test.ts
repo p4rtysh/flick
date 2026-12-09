@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkCloudInput, cloudCode, normalizeUrl, parseCloudCode, testCloud } from './cloud'
+import { checkCloudInput, cloudCode, cloudHealth, dashboardUrl, normalizeUrl, parseCloudCode, testCloud } from './cloud'
 
 // chaves de mentira no formato antigo (JWT): só o "role" importa aqui
 const jwt = (role: string) => `eyJhbGciOiJIUzI1NiJ9.${btoa(JSON.stringify({ role })).replace(/=+$/, '')}.assinatura`
@@ -35,4 +35,15 @@ describe('conectar o próprio Supabase', () => {
     expect((await testCloud(c, resp(200, 404))) as { error: string }).toMatchObject({ ok: false, error: expect.stringMatching(/flick\.sql/) })
     expect((await testCloud(c, resp(401, 200))) as { error: string }).toMatchObject({ ok: false, error: expect.stringMatching(/recusou/) })
   })
+})
+
+describe('Supabase dormindo', () => {
+  const c = { url: 'https://abcdefgh.supabase.co', key: 'sb_publishable_x' }
+  const resp = (status: number) => (async () => new Response('{}', { status })) as unknown as typeof fetch
+  it('540 = pausado', async () => expect(await cloudHealth(c, resp(540), true)).toBe('paused'))
+  it('respondeu = acordado', async () => expect(await cloudHealth(c, resp(200), true)).toBe('ok'))
+  it('sem resposta com internet = fora do ar', async () => expect(await cloudHealth(c, (async () => { throw new TypeError('x') }) as unknown as typeof fetch, true)).toBe('unreachable'))
+  it('sem internet não culpa o Supabase', async () => expect(await cloudHealth(c, resp(540), false)).toBe('offline'))
+  it('testar e conectar explica a pausa', async () => { const t = await testCloud(c, resp(540)); expect(t.ok).toBe(false); expect(!t.ok && t.error).toMatch(/Restore/) })
+  it('link do painel do projeto', () => expect(dashboardUrl(c)).toBe('https://supabase.com/dashboard/project/abcdefgh'))
 })

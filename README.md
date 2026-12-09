@@ -2,13 +2,19 @@
 
 > No Valorant, "flick" é reagir em milissegundos quando o inimigo aparece na tela. Aqui é a mesma ideia: reagir rápido às suas tarefas.
 
-Central pessoal de prazos: faculdade, cursos, processos seletivos, eventos e o resto da vida.
+Central pessoal de prazos: trabalhos, provas, cursos, processos seletivos, eventos e o resto da vida.
 Um código só (React + TypeScript) que vira:
 
 - **app de Windows** com [Tauri](https://tauri.app): leve, com ícone na bandeja, notificações do sistema e opção de iniciar com o Windows
-- **app do iPhone** como PWA, instalado pelo Safari
+- **app de celular** (Android e iPhone) como PWA, instalado pelo navegador
 
-Funciona de cara no **modo local**, com prazos de exemplo e dados guardados só no aparelho. Para o PC e o iPhone verem os mesmos prazos, conecte o **Supabase** (passo 4).
+Funciona de cara no **modo local**, com prazos de exemplo e dados guardados só no aparelho. Para o PC e o celular verem os mesmos prazos, cada pessoa conecta **o próprio Supabase** (grátis) dentro do app.
+
+## 👉 Só quer usar o Flick?
+
+Siga o **[guia de instalação](docs/INSTALAR.md)**: baixar, instalar, sincronizar com o celular e o que fazer quando algo dá errado. Não precisa saber programar.
+
+O resto desta página é para quem quer **mexer no código**.
 
 ---
 
@@ -55,27 +61,19 @@ Se o `npm run app:dev` estiver aberto, ele recarrega sozinho depois do `git pull
 - Avisos que existem: as antecedências de cada tipo (ex.: prova 7d, 2d e 1d antes), o **"hora de começar"** (calculado pela duração), o **resumo diário** e **"novo prazo do Gmail"**. Durante o horário de silêncio, nada é enviado
 - **No iPhone:** por enquanto, só com o app aberto. O aviso com o app fechado (push de verdade) é a próxima etapa
 
-## 4. Sincronizar PC e iPhone (Supabase, gratuito)
+## 4. Sincronizar PC e celular (Supabase, gratuito)
 
-1. Crie um projeto em https://supabase.com (região **São Paulo**)
-2. **SQL Editor → New query**: cole `supabase/migrations/001_init.sql` e clique em **Run**
-3. **Authentication → Sign In / Providers → Email**: **desligue "Confirm email"** e salve.
-   O Flick usa **e-mail + senha**. Sem isso, o Supabase tentaria mandar um e-mail de confirmação (e o plano gratuito não deixa personalizar esses e-mails)
-4. Copie `.env.example` para `.env` e preencha com a **URL do projeto** e a **chave pública** (**Project Settings → API Keys**; serve a "publishable" ou a "anon". Nunca use a "secret"/"service_role")
-5. Rode de novo (`npm run app:dev`) → **criar conta** com seu e-mail e uma senha. Nas próximas vezes, é só **entrar**
-6. (Recomendado) Depois de criar sua conta: **Authentication → Sign In / Providers → desligue "Allow new users to sign up"**. Assim ninguém mais consegue criar conta no seu Flick
+Não precisa de `.env`: o Supabase é escolhido **dentro do app** (ajustes → conexões → Sincronização), e cada pessoa usa o seu. O passo a passo para criar o projeto está no [guia de instalação](docs/INSTALAR.md#2-ver-os-mesmos-prazos-no-pc-e-no-celular-opcional); as tabelas ficam num arquivo só, [`supabase/flick.sql`](supabase/flick.sql) (as migrações separadas estão em `supabase/migrations/`).
 
-> Na **primeira vez** que você entrar, o app oferece **levar os prazos do modo local para a conta**. Os de exemplo ficam de fora, a não ser que você marque. O botão "usar sem conta" continua disponível.
->
-> Esqueceu a senha? No Supabase: **Authentication → Users** → clique no seu usuário → defina uma senha nova.
+> O `.env` (copiado de `.env.example`) continua funcionando só para desenvolvimento: se existir, vira o Supabase padrão do seu `npm run dev`. **Nunca** coloque essas variáveis na Vercel nem no GitHub Actions: o app publicado não deve trazer o Supabase de ninguém.
 
-## 5. Instalar no iPhone
+## 5. Publicar a versão do celular (Vercel, gratuito)
 
 O PWA precisa estar na internet com HTTPS:
 
-1. Suba o projeto para o GitHub (o `.env` não vai junto, já está no `.gitignore`)
-2. Em https://vercel.com, importe o repositório e adicione `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` em *Environment Variables*
-3. No iPhone, abra o link no **Safari → Compartilhar → Adicionar à Tela de Início** (precisa do iOS 16.4 ou mais novo)
+1. Em https://vercel.com, **Add New → Project** e importe este repositório. O `vercel.json` já diz tudo (Vite, `npm run build`, pasta `dist`).
+2. **Não** adicione variáveis de ambiente: cada pessoa conecta o próprio Supabase no app.
+3. Cada push na `main` publica de novo sozinho. O ramo `updates` (só o `latest.json` do atualizador) não gera publicação.
 
 ### Widget na tela de início (Scriptable)
 
@@ -83,7 +81,7 @@ O iPhone só deixa apps nativos terem widget. Então o widget do Flick roda no *
 
 1. Instale o **Scriptable**
 2. No Safari, abra `https://SEU-FLICK.vercel.app/widget.js`, selecione tudo e copie
-3. No Scriptable, toque em **+**, cole, renomeie para **Flick** e toque no ▶ para entrar (e-mail e senha ficam no Keychain do iPhone)
+3. No Scriptable, toque em **+**, cole, renomeie para **Flick** e toque no ▶. Ele pede o **código do Flick** (no app: ajustes → conexões → Sincronização → ajustar → copiar código) e depois o seu e-mail e senha. Tudo fica no Keychain do iPhone
 4. Na tela de início: segure → **Editar → Adicionar Widget → Scriptable** → escolha o tamanho → toque no widget → **Script: Flick**
 
 Ele mostra os próximos prazos pendentes e atualiza sozinho (o iPhone decide quando, em geral a cada 15–30 min).

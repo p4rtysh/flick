@@ -5,6 +5,7 @@ import { forgetAccountOnDevice, localStore, remoteStore, supabase } from './lib/
 import { Shell } from './Shell'
 import { Login } from './Login'
 import { MigrationGate } from './MigrationGate'
+import { CloudSleep } from './components/CloudSleep'
 
 type Mode = 'local' | 'cloud'
 const K_MODE = 'flick.mode'
@@ -32,12 +33,15 @@ export default function App() {
     const toCloud = () => { try { Object.keys(localStorage).filter((k) => k.startsWith('flick.migrated.')).forEach((k) => localStorage.removeItem(k)) } catch { /* */ } setMode('cloud') }
     return <AppProvider store={localStore} owner="local" onSignOut={supabase ? toCloud : undefined}><Shell /></AppProvider>
   }
-  if (!session) return <Login onLocal={() => setMode('local')} />
+  if (!session) return <><Login onLocal={() => setMode('local')} /><CloudSleep /></>
   return (
+    <>
+    <CloudSleep />
     <MigrationGate userId={session.user.id}>
       <AppProvider key={session.user.id} store={remoteStore} owner={session.user.id} onSignOut={() => { forgetAccountOnDevice(); void supabase?.auth.signOut() }}>
         <Shell />
       </AppProvider>
     </MigrationGate>
+    </>
   )
 }

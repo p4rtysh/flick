@@ -57,6 +57,7 @@ export async function testCloud(c: CloudConfig, fetcher: typeof fetch = fetch): 
   const h = { apikey: c.key, Authorization: `Bearer ${c.key}` }
   try {
     const auth = await fetcher(`${c.url}/auth/v1/settings`, { headers: h })
+    if (isPaused(auth.status)) return { ok: false, error: PAUSED_TEXT }
     if (auth.status === 401 || auth.status === 403) return { ok: false, error: 'O Supabase recusou a chave. Confira se copiou a chave pública inteira.' }
     if (!auth.ok) return { ok: false, error: `O Supabase respondeu com erro (${auth.status}). Confira o endereço.` }
     const t = await fetcher(`${c.url}/rest/v1/items?select=id&limit=1`, { headers: h })
@@ -71,4 +72,23 @@ export function saveCloudConfig(c: CloudConfig | null, ls: Storage = localStorag
   if (c) ls.setItem(CLOUD_KEY, JSON.stringify({ url: normalizeUrl(c.url), key: c.key.trim() }))
   else ls.removeItem(CLOUD_KEY)
   ls.setItem('flick.mode', c ? 'cloud' : 'local')
+}
+
+// ------------------------------------------------------------------ Supabase "dormindo"
+// Projetos grátis pausam depois de ~1 semana sem uso; pausado, o Supabase responde 540 (código próprio dele).
+export const isPaused = (status: number) => status === 540
+export const PAUSED_TEXT = 'Esse Supabase está pausado (projetos grátis dormem depois de 1 semana sem uso). Entre em supabase.com, abra o projeto e clique em "Restore".'
+export type CloudHealth = 'ok' | 'paused' | 'unreachable' | 'offline'
+/** Confere se o Supabase deste aparelho está acordado. "unreachable" = há internet, mas o endereço não responde. */
+export async function cloudHealth(c: CloudConfig, fetcher: typeof fetch = fetch, online = typeof navigator === 'undefined' ? true : navigator.onLine): Promise<CloudHealth> {
+  if (!online) return 'offline'
+  try {
+    const r = await fetcher(`${c.url}/auth/v1/settings`, { headers: { apikey: c.key, Authorization: `Bearer ${c.key}` } })
+    return isPaused(r.status) ? 'paused' : 'ok'
+  } catch { return 'unreachable' }
+}
+/** Página do projeto no painel do Supabase (onde fica o botão "Restore"). */
+export function dashboardUrl(c: CloudConfig | null): string {
+  const ref = c?.url.match(/^https:\/\/([a-z0-9]+)\.supabase\.co/)?.[1]
+  return ref ? `https://supabase.com/dashboard/project/${ref}` : 'https://supabase.com/dashboard/projects'
 }

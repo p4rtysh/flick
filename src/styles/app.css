@@ -458,3 +458,10 @@ mark.hl { background: color-mix(in srgb, var(--primary) 28%, transparent); color
 /* e-mail das contas escondido até clicar (Accounts.tsx → HiddenEmail) */
 .hidden-email { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; font: inherit; max-width: 100%; }
 .hidden-email:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+
+/* aviso "seu Supabase dormiu" (CloudSleep): fica por cima de tudo, no alto */
+.cloud-sleep { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 60; width: min(460px, calc(100% - 24px)); gap: 8px; padding: 14px 16px; border: 2px solid var(--primary); box-shadow: var(--hard-shadow); }
+.cloud-sleep a.btn { text-decoration: none; }
+/* tela de conectar o Supabase: "ou" entre colar o código e criar um projeto novo */
+.or-line { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
+.or-line::before, .or-line::after { content: ''; flex: 1; border-top: 2px dashed var(--border); }
