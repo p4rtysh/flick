@@ -5,6 +5,7 @@ use tauri::{
 };
 use tauri_plugin_autostart::MacosLauncher;
 
+mod connectors;
 mod mail;
 mod media;
 
@@ -90,7 +91,11 @@ pub fn run() {
             media::media_control,
             vault_read,
             vault_write,
-            vault_find_others
+            vault_find_others,
+            connectors::connectors_dir,
+            connectors::connectors_list,
+            connectors::connectors_open_folder,
+            connectors::connector_run
         ])
         .setup(|app| {
             let open = MenuItem::with_id(app, "open", "Abrir Flick", true, None::<&str>)?;

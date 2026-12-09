@@ -1,0 +1,7 @@
+{
+  "nome": "Exemplo do Flick",
+  "descricao": "Conexão de exemplo: cria dois prazos de mentira para você ver como funciona.",
+  "comando": ["python", "coletar.py"],
+  "intervaloMin": 60,
+  "tempoMaxMin": 2
+}

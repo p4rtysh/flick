@@ -9,6 +9,7 @@ import { isTauri } from '../lib/platform'
 import { forgetAccess, redirectUri, startConnect } from '../lib/spotify'
 import { addGoogleAccount, canConnectGoogle, loadAccounts, patchAccount, removeGoogleAccount, type GoogleAccount } from '../lib/integrations/google'
 import { importConnections, importedOtherVault, otherVaultSummary, skipOtherVault, claimUnclaimed, dismissedFor, dismissOrphansFor, dismissUnclaimedFor, orphanItems, orphansDismissedFor, unclaimedSummary } from '../lib/connections'
+import { connectorsDir, isApproved, listConnectors, loadCustom, openConnectorsFolder, patchCustom, type Connector } from '../lib/integrations/custom'
 import { getDatabase, guessMapping, loadNotionDbs, parseDatabaseId, patchNotionDb, removeNotionDb, saveNotionDb, type NotionConfig, type NotionMapping, type NotionProp } from '../lib/integrations/notion'
 
 export function ago(iso: string | null) {
@@ -160,6 +161,8 @@ export function Accounts() {
           </div>
           <button className="btn sm" disabled={!isTauri} onClick={() => setNotionForm('new')}>conectar</button>
         </div>
+
+        <CustomRows />
 
         <SpotifyRow />
 
@@ -382,5 +385,121 @@ export function HiddenEmail({ email }: { email: string }) {
       title={show ? 'esconder e-mail' : 'mostrar e-mail'} aria-label={show ? `e-mail ${email}, clique para esconder` : 'e-mail escondido, clique para mostrar'}>
       {show ? email : masked}
     </button>
+  )
+}
+
+// ------------------------------------------------------------------ conexões personalizadas (scripts da pessoa)
+const GUIDE_URL = 'https://github.com/p4rtysh/flick/blob/main/CONECTORES.md'
+
+function CustomRows() {
+  const { syncNow, syncing, bumpIntegrations, integrationsTick } = useApp()
+  const [list, setList] = useState<Connector[]>([])
+  const [review, setReview] = useState<Connector | null>(null)
+  const [log, setLog] = useState<Connector | null>(null)
+  const [running, setRunning] = useState<string | null>(null)
+  const refresh = () => void listConnectors().then(setList).catch(() => setList([]))
+  useEffect(() => {
+    refresh()
+    window.addEventListener('focus', refresh) // voltou do Explorador de Arquivos: procura de novo
+    return () => window.removeEventListener('focus', refresh)
+  }, [integrationsTick])
+  if (!isTauri) return null
+  const st = loadCustom()
+
+  const run = async (c: Connector) => { setRunning(c.id); try { await syncNow({ customNow: c.id }) } finally { setRunning(null); bumpIntegrations() } }
+  return (
+    <>
+      {list.map((c) => {
+        const s = st[c.id]
+        const approved = isApproved(c, s)
+        const changed = !!s?.approved && !approved
+        const name = c.ok ? c.m.nome : c.id
+        const sub = !c.ok ? c.error
+          : changed ? 'o conector.json mudou: revise antes de rodar de novo'
+          : !approved ? 'conexão personalizada · ainda não ativada'
+          : s?.lastError ? `erro: ${s.lastError}`
+          : !s?.on ? 'desligada'
+          : running === c.id ? 'rodando...'
+          : s?.lastRun ? `${ago(s.lastRun)} · ${s.lastCount ?? 0} prazo(s)${c.m.intervaloMin ? ` · a cada ${c.m.intervaloMin} min` : ' · só pelo botão'}`
+          : 'ainda não rodou'
+        return (
+          <div key={'cx-' + c.id}>
+            <span className="icon-box sm"><Icon name="link" cell={1.5} /></span>
+            <div className="grow col" style={{ gap: 1, minWidth: 0 }}>
+              <span style={{ fontWeight: 500, fontSize: 14 }}>{name}</span>
+              {approved && (s?.lastLog || s?.lastError)
+                ? <button className={'link-btn small truncate ' + (s?.lastError || changed ? 'late' : 'muted')} style={{ textAlign: 'left' }} title="ver o que o script escreveu" onClick={() => setLog(c)}>{sub}</button>
+                : <span className={'small truncate ' + (!c.ok || changed ? 'late' : 'muted')} title={sub}>{sub}</span>}
+            </div>
+            {c.ok && approved && <Toggle on={!!s?.on} label={`ligar ${name}`} onChange={(on) => { patchCustom(c.id, { on }); bumpIntegrations() }} />}
+            {c.ok && approved && s?.on && <button className="btn ghost sm" disabled={syncing || !!running} onClick={() => void run(c)}>{running === c.id ? 'rodando...' : 'sincronizar'}</button>}
+            {c.ok && !approved && <button className="btn sm" onClick={() => setReview(c)}>{changed ? 'revisar' : 'ativar'}</button>}
+            {!c.ok && <button className="btn ghost sm" onClick={() => void openConnectorsFolder(c.id)}>abrir pasta</button>}
+          </div>
+        )
+      })}
+      <div>
+        <span className="icon-box sm"><Icon name="plus" cell={1.5} /></span>
+        <div className="grow col" style={{ gap: 1, minWidth: 0 }}>
+          <span style={{ fontWeight: 500, fontSize: 14 }}>Conexão personalizada</span>
+          <span className="small muted">para quem programa: um script seu vira prazos · <a href={GUIDE_URL} target="_blank" rel="noreferrer">como criar</a></span>
+        </div>
+        <button className="btn ghost sm" onClick={() => void openConnectorsFolder()}>abrir pasta</button>
+      </div>
+      {review && <CustomReview c={review} onClose={() => { setReview(null); bumpIntegrations() }} />}
+      {log && <CustomLog c={log} onClose={() => setLog(null)} />}
+    </>
+  )
+}
+
+/** Aviso de segurança antes de ativar: mostra exatamente o que vai rodar. */
+function CustomReview({ c, onClose: onClosed }: { c: Connector; onClose: () => void }) {
+  const [closing, onClose] = useAnimatedClose(onClosed)
+  const desk = useIsDesktop()
+  const { syncNow } = useApp()
+  const [dir, setDir] = useState('')
+  useEffect(() => { void connectorsDir().then((d) => setDir(`${d}\\${c.id}`)).catch(() => {}) }, [c.id])
+  if (!c.ok) return null
+  const activate = async () => { patchCustom(c.id, { on: true, approved: c.text, lastError: null }); onClose(); await syncNow({ customNow: c.id }) }
+  return (
+    <div className={'modal-back' + (closing ? ' closing' : '')} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="card modal" style={{ width: desk ? 560 : '100%' }}>
+        <div className="row between"><h2 className="pixel" style={{ margin: 0, fontSize: 20 }}>ATIVAR {c.m.nome.toUpperCase()}?</h2>
+          <button className="icon-btn" aria-label="fechar" onClick={onClose}><Icon name="close" cell={1.5} /></button></div>
+        {c.m.descricao && <span className="muted" style={{ fontSize: 14 }}>{c.m.descricao}</span>}
+        <div className="notice" style={{ flexDirection: 'column', gap: 6, border: '2px solid var(--late)' }}>
+          <span className="pixel" style={{ fontSize: 12, color: 'var(--late)' }}>⚠ ISTO RODA UM PROGRAMA NO SEU COMPUTADOR</span>
+          <span>O Flick vai rodar o comando abaixo {c.m.intervaloMin ? <>a cada <b>{c.m.intervaloMin} min</b></> : <>quando você apertar <b>sincronizar</b></>}, com as mesmas permissões que você tem no PC. Ele pode ler e mudar os seus arquivos.</span>
+          <span><b>Só ative se você mesma(o) criou este script ou confia em quem criou.</b> O Flick não confere o que ele faz.</span>
+        </div>
+        <label className="field"><span className="label">comando</span>
+          <code style={{ display: 'block', padding: '8px 10px', background: 'var(--surface-2)', borderRadius: 8, fontSize: 13, wordBreak: 'break-all' }}>{c.m.comando.join(' ')}</code></label>
+        {dir && <label className="field"><span className="label">pasta</span><span className="small" style={{ wordBreak: 'break-all' }}>{dir}</span></label>}
+        <span className="small muted">Se o conector.json mudar, o Flick pede para você revisar de novo. Para desligar depois, use a chavinha ao lado da conexão.</span>
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+          <button className="btn" onClick={() => void activate()}>entendi, ativar</button>
+          <button className="btn ghost" onClick={() => void openConnectorsFolder(c.id)}>ver os arquivos</button>
+          <button className="btn ghost" onClick={onClose}>cancelar</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function CustomLog({ c, onClose: onClosed }: { c: Connector; onClose: () => void }) {
+  const [closing, onClose] = useAnimatedClose(onClosed)
+  const desk = useIsDesktop()
+  const s = loadCustom()[c.id]
+  return (
+    <div className={'modal-back' + (closing ? ' closing' : '')} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="card modal" style={{ width: desk ? 640 : '100%' }}>
+        <div className="row between"><h2 className="pixel" style={{ margin: 0, fontSize: 20 }}>SAÍDA: {(c.ok ? c.m.nome : c.id).toUpperCase()}</h2>
+          <button className="icon-btn" aria-label="fechar" onClick={onClose}><Icon name="close" cell={1.5} /></button></div>
+        <span className="small muted">{s?.lastRun ? `rodou em ${new Date(s.lastRun).toLocaleString('pt-BR')}` : 'ainda não rodou'}</span>
+        {s?.lastError && <span className="small late">{s.lastError}</span>}
+        <pre style={{ margin: 0, maxHeight: 360, overflow: 'auto', padding: '10px 12px', background: 'var(--surface-2)', borderRadius: 8, fontSize: 12, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{s?.lastLog || '(o script não escreveu nada)'}</pre>
+        <div className="row" style={{ gap: 8 }}><button className="btn ghost" onClick={() => void openConnectorsFolder(c.id)}>abrir pasta</button><button className="btn ghost" onClick={onClose}>fechar</button></div>
+      </div>
+    </div>
   )
 }

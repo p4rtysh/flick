@@ -116,6 +116,7 @@ Tudo fica em **ajustes → conexões**, e o próprio Flick explica cada passo na
 - **Gmail** (com uma "senha de app" do Google): e-mails de processos seletivos e os que batem com as suas **regras** viram prazos. O Flick **só lê**: não apaga, não responde e nem marca como lido. A senha fica no **Gerenciador de Credenciais do Windows**, nunca num arquivo.
 - **Google Agenda** (com o "endereço secreto no formato iCal"): os seus eventos aparecem no Flick.
 - **Notion**: importa um banco de tarefas.
+- **Conexão personalizada** (para quem programa): um script seu que lê a plataforma do seu curso ou trabalho. Veja o [guia de conexões personalizadas](../CONECTORES.md).
 
 ---
 

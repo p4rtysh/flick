@@ -3,7 +3,7 @@
 // e o de quem entrou volta. Sem isso, outra conta enxergava (e sincronizava!) os e-mails da conta anterior.
 import { persistVault } from './vault'
 
-export const CONN_KEYS = ['flick.google', 'flick.notion', 'flick.mailcache']
+export const CONN_KEYS = ['flick.google', 'flick.notion', 'flick.mailcache', 'flick.custom']
 export const OWNER_KEY = 'flick.connOwner'
 export const STASH_PREFIX = 'flick.conn.'
 /** pacote de antes desta versão (não se sabe de qual conta era): a pessoa confirma no app */

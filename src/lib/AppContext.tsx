@@ -13,6 +13,7 @@ import { runSync, type SyncResult } from './integrations/sync'
 import { loadAccounts, saveAccounts } from './integrations/google'
 import { itemsToHide } from './integrations/reapply'
 import { loadNotionDbs } from './integrations/notion'
+import { loadCustom } from './integrations/custom'
 import { isTauri, setAutostart } from './platform'
 import { takeDevRules } from './vault'
 import { switchConnectionsTo } from './connections'
@@ -70,7 +71,7 @@ type Ctx = {
   /** integrações (Gmail, Agenda, Notion) */
   syncing: boolean
   lastSync: SyncResult | null
-  syncNow: (opts?: { notionNow?: boolean | string }) => Promise<SyncResult | null>
+  syncNow: (opts?: { notionNow?: boolean | string; customNow?: string }) => Promise<SyncResult | null>
   /** força re-render quando contas mudam */
   integrationsTick: number; bumpIntegrations: () => void
   /** passa os e-mails dos últimos 14 dias de novo pelas regras */
@@ -173,7 +174,7 @@ export function AppProvider({ store, children, onSignOut, owner }: { store: Stor
   useEffect(() => { if (!notice) return; const t = setTimeout(() => setNotice(null), 4500); return () => clearTimeout(t) }, [notice])
   useEffect(() => { if (!error) return; const t = setTimeout(() => setError(null), 8000); return () => clearTimeout(t) }, [error])
 
-  const syncNow = useCallback(async (opts?: { notionNow?: boolean | string }) => {
+  const syncNow = useCallback(async (opts?: { notionNow?: boolean | string; customNow?: string }) => {
     setSyncing(true)
     try { const r = await runSync(store, settings, opts); setLastSync(r); await reload(); setTick((x) => x + 1); return r }
     catch (e) { setError(msg(e)); return null }
@@ -186,7 +187,7 @@ export function AppProvider({ store, children, onSignOut, owner }: { store: Stor
   const minutes = Math.max(1, settings.syncMinutes ?? 2)
   useEffect(() => {
     if (loading || !isTauri) return
-    const has = () => loadAccounts().some((a) => a.on) || loadNotionDbs().some((n) => n.keepSyncing)
+    const has = () => loadAccounts().some((a) => a.on) || loadNotionDbs().some((n) => n.keepSyncing) || Object.values(loadCustom()).some((c) => c.on)
     const tick = async () => { if (busyRef.current || !has()) return; busyRef.current = true; try { await syncRef.current() } finally { busyRef.current = false } }
     const first = setTimeout(() => void tick(), 5_000)
     const every = setInterval(() => void tick(), minutes * 60_000)

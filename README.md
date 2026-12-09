@@ -14,7 +14,7 @@ Funciona de cara no **modo local**, com prazos de exemplo e dados guardados só 
 
 Siga o **[guia de instalação](docs/INSTALAR.md)**: baixar, instalar, sincronizar com o celular e o que fazer quando algo dá errado. Não precisa saber programar.
 
-O resto desta página é para quem quer **mexer no código**.
+O resto desta página é para quem quer **mexer no código**. Quer ligar a plataforma do seu curso ou trabalho com um script seu? Veja **[conexões personalizadas](CONECTORES.md)**.
 
 ---
 

@@ -1,5 +1,5 @@
-// Junta tudo: as contas Google (Gmail + Agenda) e o Notion viram prazos, sem duplicar.
-import { autoType, type ExternalItem, type Item, type Settings } from '../types'
+// Junta tudo: as contas Google (Gmail + Agenda), o Notion e as conexões personalizadas viram prazos, sem duplicar.
+import { autoType, isBuiltinSource, type ExternalItem, type Item, type Settings } from '../types'
 import type { Store } from '../store'
 import { notify } from '../platform'
 import { loadAccounts, patchAccount } from './google'
@@ -7,13 +7,14 @@ import { syncGmail } from './gmail'
 import { syncCalendar, CAL_WINDOW_DAYS } from './calendar'
 import { fetchNotionItems, loadNotionDbs, patchNotionDb } from './notion'
 import { applyRules, pastSeriesEnd } from '../series'
+import { isActive, isDue, isRunning, listConnectors, loadCustom, runConnector } from './custom'
 
 export type SyncResult = { created: number; updated: number; removed: number; errors: string[]; newFromGmail: string[] }
 
 const key = (i: { source: string; external_id: string | null }) => `${i.source}|${i.external_id}`
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
-export async function runSync(store: Store, s: Settings, opts: { notionNow?: boolean | string } = {}): Promise<SyncResult> {
+export async function runSync(store: Store, s: Settings, opts: { notionNow?: boolean | string; customNow?: string } = {}): Promise<SyncResult> {
   const res: SyncResult = { created: 0, updated: 0, removed: 0, errors: [], newFromGmail: [] }
   const gmail: ExternalItem[] = [], cal: ExternalItem[] = []
   const calOk = new Set<string>()
@@ -35,11 +36,20 @@ export async function runSync(store: Store, s: Settings, opts: { notionNow?: boo
     catch (e) { patchNotionDb(nc.databaseId, { lastError: errMsg(e) }); res.errors.push(`Notion (${nc.databaseTitle}): ${errMsg(e)}`) }
   }
 
+  // conexões personalizadas (scripts da pessoa): na hora delas, ou já se apertou "sincronizar" nela
+  const custom: ExternalItem[] = []
+  try {
+    const st = loadCustom()
+    const due = (await listConnectors()).filter((c) => !isRunning(c.id) && ((opts.customNow === c.id && isActive(c, st[c.id])) || isDue(c, st[c.id])))
+    const runs = await Promise.allSettled(due.map((c) => runConnector(c, opts.customNow === c.id)))
+    runs.forEach((r, n) => { if (r.status === 'fulfilled') custom.push(...r.value.items); else res.errors.push(`${due[n].ok ? (due[n] as { m: { nome: string } }).m.nome : due[n].id}: ${errMsg(r.reason)}`) })
+  } catch (e) { res.errors.push(`Conexões personalizadas: ${errMsg(e)}`) }
+
   const existing = await store.list(true)
   const byKey = new Map<string, Item>(existing.filter((i) => i.external_id).map((i) => [key(i), i]))
   const toInsert: ExternalItem[] = []
   const seenNow = new Set<string>()
-  for (const raw of [...gmail, ...cal, ...notion]) {
+  for (const raw of [...gmail, ...cal, ...notion, ...custom]) {
     const typed = { ...raw, type: autoType(raw.title, raw.type) } // "Entrevista com ..." vira entrevista
     const e = applyRules(typed, s.seriesRules) // edições que você fez em série (ex.: virou aula)
     const k = key(e)
@@ -57,6 +67,15 @@ export async function runSync(store: Store, s: Settings, opts: { notionNow?: boo
     if (e.source === 'gcal' && cur.status !== 'ignorado' && (cur.title !== e.title || !sameTime || cur.duration_min !== e.duration_min || cur.type !== e.type || cur.priority !== e.priority)) {
       await store.update(cur.id, { title: e.title, due_at: e.due_at, duration_min: e.duration_min, type: e.type, priority: e.priority, subtitle: e.subtitle ?? null, link: e.link ?? null })
       res.updated++
+    }
+    // conexão personalizada: o script manda no título, prazo, link e textos; "feito" lá vira feito aqui
+    if (!isBuiltinSource(e.source) && cur.status !== 'ignorado') {
+      const patch: Partial<Item> = {}
+      if (cur.title !== e.title) patch.title = e.title
+      if (!e.needs_confirmation && !sameTime) patch.due_at = e.due_at
+      for (const f of ['link', 'subtitle', 'notes'] as const) if (e[f] && cur[f] !== e[f]) patch[f] = e[f]
+      if (e.status === 'feito' && cur.status === 'pendente') { patch.status = 'feito'; patch.completed_at = e.completed_at ?? new Date().toISOString() }
+      if (Object.keys(patch).length) { await store.update(cur.id, patch); res.updated++ }
     }
   }
   await store.insertMany(toInsert)
