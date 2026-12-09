@@ -29,7 +29,8 @@ export function Home() {
   }, [items, now, q])
 
   const firstPending = groups.atrasados[0] ?? groups.hoje[0] ?? groups.amanha[0] ?? groups.semana[0]
-  const panelItem = items.find((i) => i.id === selectedId) ?? firstPending
+  // null = nada escolhido ainda: mostra o primeiro pendente. '' = a pessoa fechou o painel: fica vazio.
+  const panelItem = selectedId === '' ? undefined : items.find((i) => i.id === selectedId) ?? firstPending
   const empty = !Object.values(groups).some((g) => g.length)
 
   const list = (

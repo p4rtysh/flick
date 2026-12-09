@@ -6,6 +6,8 @@ import { DateInput, fmtDate as fmtDay } from '../components/DateInput'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Icon } from '../components/PixelIcon'
 import { useApp } from '../lib/AppContext'
+// '' = painel fechado de propósito (no Início, null mostra o primeiro pendente; '' mostra "selecione um prazo")
+const CLOSED = ''
 import { isTauri } from '../lib/platform'
 import { addDays, dayLabel, durLabel, fmtDate, fmtTime, leadLabel, startBy } from '../lib/logic'
 import { isEventType, MISSED_REASONS, PRIORITY_LABEL, PRIORITY_COLOR, TYPE_ICON, TYPE_LABEL, missedVerb, doneVerb, type Item } from '../lib/types'
@@ -43,7 +45,7 @@ export function Detail({ item, panel }: { item: Item; panel?: boolean }) {
   // Esc fecha o painel (se não tiver uma janela por cima, como o formulário)
   useEffect(() => {
     if (!panel) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('.modal-back')) select(null) }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('.modal-back')) select(CLOSED) }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [panel, select])
@@ -64,7 +66,7 @@ export function Detail({ item, panel }: { item: Item; panel?: boolean }) {
       )}
       <div className="row" style={{ gap: 6 }}>
         <button className="icon-btn" aria-label="mais opções" onClick={() => setMenu(!menu)}><Icon name="dots" /></button>
-        {panel && <button className="icon-btn" aria-label="fechar painel" title="fechar (Esc)" onClick={() => select(null)}><Icon name="close" cell={1.5} /></button>}
+        {panel && <button className="icon-btn" aria-label="fechar painel" title="fechar (Esc)" onClick={() => select(CLOSED)}><Icon name="close" cell={1.5} /></button>}
       </div>
       {menu && (
         <div className="card col menu-pop" style={{ position: 'absolute', right: 0, top: 42, zIndex: 30, padding: 6, gap: 2, minWidth: 150 }} onMouseLeave={() => setMenu(false)}>
