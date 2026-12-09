@@ -30,7 +30,7 @@ No fim: [ligar Gmail, Google Agenda e Notion](#4-ligar-gmail-google-agenda-e-not
 
 ### Ou: usar pelo navegador
 
-Não usa Windows (ou não quer instalar)? Abra **LINK_DO_SITE** no navegador. Funciona igual, com duas diferenças: a leitura do Gmail, da Google Agenda e do Notion só existe no app do Windows, e os avisos só saem com a aba aberta.
+Não usa Windows (ou não quer instalar)? Abra **https://flickapp-kappa.vercel.app** no navegador. Funciona igual, com duas diferenças: a leitura do Gmail, da Google Agenda e do Notion só existe no app do Windows, e os avisos só saem com a aba aberta.
 
 ---
 
@@ -89,14 +89,14 @@ Não precisa repetir nada disso. No aparelho que já está conectado:
 O Flick do celular é um site que vira app (um "PWA"): fica com ícone na tela de início e abre em tela cheia.
 
 **Android (Chrome):**
-1. Abra **LINK_DO_SITE** no **Chrome**.
+1. Abra **https://flickapp-kappa.vercel.app** no **Chrome**.
 2. Toque em **ajustes** (embaixo, à direita), desça até **aplicativo → Instalar o Flick** e toque em **instalar**.
    Se o botão não aparecer: menu **⋮** do Chrome → **Adicionar à tela inicial** → **Instalar**.
 
    ![Instalar no Android](img/celular-instalar.png)
 
 **iPhone (Safari, iOS 16.4 ou mais novo):**
-1. Abra **LINK_DO_SITE** no **Safari**.
+1. Abra **https://flickapp-kappa.vercel.app** no **Safari**.
 2. Toque em **Compartilhar** (o quadrado com a seta) → **Adicionar à Tela de Início**. Se aparecer, deixe ligado **"Abrir como App Web"**.
 3. Abra o Flick **pelo ícone novo** (não pelo Safari).
 

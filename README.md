@@ -80,7 +80,7 @@ O PWA precisa estar na internet com HTTPS:
 O iPhone só deixa apps nativos terem widget. Então o widget do Flick roda no **Scriptable** (grátis, App Store):
 
 1. Instale o **Scriptable**
-2. No Safari, abra `https://SEU-FLICK.vercel.app/widget.js`, selecione tudo e copie
+2. No Safari, abra `https://flickapp-kappa.vercel.app/widget.js` (ou o endereço do seu próprio deploy), selecione tudo e copie
 3. No Scriptable, toque em **+**, cole, renomeie para **Flick** e toque no ▶. Ele pede o **código do Flick** (no app: ajustes → conexões → Sincronização → ajustar → copiar código) e depois o seu e-mail e senha. Tudo fica no Keychain do iPhone
 4. Na tela de início: segure → **Editar → Adicionar Widget → Scriptable** → escolha o tamanho → toque no widget → **Script: Flick**
 
