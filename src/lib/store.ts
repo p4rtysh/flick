@@ -57,7 +57,11 @@ export function isDemoItem(i: Item) {
   const c = new Date(i.created_at)
   return DEMO_TITLES.has(i.title) && c.getHours() === 0 && c.getMinutes() === 0 && c.getSeconds() === 0
 }
-const K_ITEMS = 'flick.items', K_SETTINGS = 'flick.settings'
+// flick.settings = ajustes do MODO SEM CONTA (os dados dele). Os ajustes da conta NUNCA ficam guardados no
+// aparelho: só o tema (flick.theme), para abrir sem piscar. Bug antigo: a conta copiava os ajustes dela
+// para flick.settings e, depois de sair, o modo sem conta mostrava nome, cursos e regras da pessoa.
+const K_ITEMS = 'flick.items', K_SETTINGS = 'flick.settings', K_THEME = 'flick.theme'
+const rememberTheme = (s: Settings) => { try { localStorage.setItem(K_THEME, s.theme) } catch { /* */ } }
 
 function demoItems(): Item[] {
   const now = new Date(), today = startOfDay(now)
@@ -111,7 +115,7 @@ class LocalStore implements Store {
   async update(id: string, patch: Partial<Item>) { this.write(this.read().map((i) => (i.id === id ? { ...i, ...patch } : i))) }
   async remove(id: string) { this.write(this.read().filter((i) => i.id !== id)) }
   async getSettings() { try { return mergeSettings(JSON.parse(localStorage.getItem(K_SETTINGS) || 'null')) } catch { return mergeSettings(null) } }
-  async saveSettings(s: Settings) { try { localStorage.setItem(K_SETTINGS, JSON.stringify(s)) } catch { /* */ } }
+  async saveSettings(s: Settings) { rememberTheme(s); try { localStorage.setItem(K_SETTINGS, JSON.stringify(s)) } catch { /* */ } }
   async patchSettings(patch: SettingsPatch) { const cur = await this.getSettings(); const next = { ...cur, ...(typeof patch === 'function' ? patch(cur) : patch) }; await this.saveSettings(next); return next }
 }
 
@@ -197,11 +201,11 @@ class SupabaseStore implements Store {
   async getSettings() {
     const { data } = await this.sb.from('settings').select('data').maybeSingle()
     const s = mergeSettings(data?.data as Partial<Settings> | undefined)
-    try { localStorage.setItem(K_SETTINGS, JSON.stringify(s)) } catch { /* */ }
+    rememberTheme(s)
     return s
   }
   async saveSettings(s: Settings) {
-    try { localStorage.setItem(K_SETTINGS, JSON.stringify(s)) } catch { /* */ }
+    rememberTheme(s)
     const { data: u } = await this.sb.auth.getUser()
     if (!u.user) return
     const { error } = await this.sb.from('settings').upsert({ user_id: u.user.id, data: s, updated_at: new Date().toISOString() })
@@ -221,6 +225,7 @@ class SupabaseStore implements Store {
 export let supabase: SupabaseClient | null = null
 export let remoteStore: SupabaseStore | null = null
 export function initCloud() {
+  cleanLeakedSettingsOnce()
   const cloud = readCloudConfig()
   supabase = cloud ? createClient(cloud.url, cloud.key) : null
   remoteStore = supabase ? new SupabaseStore(supabase) : null
@@ -229,5 +234,21 @@ export const localStore = new LocalStore()
 
 /** Tema salvo, lido antes de carregar o resto (evita "piscar" no tema errado). */
 export function cachedTheme(): Settings['theme'] {
-  try { return mergeSettings(JSON.parse(localStorage.getItem(K_SETTINGS) || 'null')).theme } catch { return 'claro' }
+  try { return (localStorage.getItem(K_THEME) as Settings['theme'] | null) ?? mergeSettings(JSON.parse(localStorage.getItem(K_SETTINGS) || 'null')).theme } catch { return 'claro' }
+}
+
+/** Uma vez por aparelho: se uma conta já foi usada aqui, flick.settings pode ser a cópia dos ajustes DELA
+ *  (bug antigo). Apaga: o modo sem conta volta aos ajustes padrão; a conta não perde nada (está no Supabase). */
+export function cleanLeakedSettingsOnce(ls: Storage = localStorage) {
+  try {
+    if (ls.getItem('flick.settingsLeakFixed')) return
+    const usedAccount = !!ls.getItem('flick.supabase') || ls.getItem('flick.mode') === 'cloud' || Object.keys(ls).some((k) => k.startsWith('sb-') || k.startsWith('flick.migrated.'))
+    if (usedAccount) { const s = ls.getItem(K_SETTINGS); if (s) { try { ls.setItem(K_THEME, (JSON.parse(s) as Settings).theme) } catch { /* */ } } ls.removeItem(K_SETTINGS) }
+    ls.setItem('flick.settingsLeakFixed', '1')
+  } catch { /* */ }
+}
+
+/** Ao sair da conta: apaga do aparelho o que era da conta (o resto já é separado por conta ou é do modo sem conta). */
+export function forgetAccountOnDevice(ls: Storage = localStorage) {
+  for (const k of ['flick.spotify.access', 'flick.pomo']) { try { ls.removeItem(k) } catch { /* */ } }
 }

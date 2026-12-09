@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { AppProvider } from './lib/AppContext'
-import { localStore, remoteStore, supabase } from './lib/store'
+import { forgetAccountOnDevice, localStore, remoteStore, supabase } from './lib/store'
 import { Shell } from './Shell'
 import { Login } from './Login'
 import { MigrationGate } from './MigrationGate'
@@ -35,7 +35,7 @@ export default function App() {
   if (!session) return <Login onLocal={() => setMode('local')} />
   return (
     <MigrationGate userId={session.user.id}>
-      <AppProvider key={session.user.id} store={remoteStore} owner={session.user.id} onSignOut={() => { void supabase?.auth.signOut() }}>
+      <AppProvider key={session.user.id} store={remoteStore} owner={session.user.id} onSignOut={() => { forgetAccountOnDevice(); void supabase?.auth.signOut() }}>
         <Shell />
       </AppProvider>
     </MigrationGate>
