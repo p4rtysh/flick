@@ -2,7 +2,7 @@ import { isTauri } from './platform'
 import type { CustomRule } from './types'
 
 /** Conexões guardadas também num arquivo do Flick (a memória da janela muda entre o modo dev e o app instalado). */
-const KEYS = ['flick.google', 'flick.notion', 'flick.mailcache', 'flick.custom', 'flick.supabase']
+const KEYS = ['flick.google', 'flick.notion', 'flick.mailcache', 'flick.custom', 'flick.ics', 'flick.supabase']
 /** cópia dos ajustes do modo dev (para recuperar regras do Gmail que se perderam) */
 const DEV_SETTINGS = 'flick.devSettings'
 const DEV_RULES_DONE = 'flick.devRulesImported'

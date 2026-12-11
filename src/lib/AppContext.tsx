@@ -14,6 +14,7 @@ import { loadAccounts, saveAccounts } from './integrations/google'
 import { itemsToHide } from './integrations/reapply'
 import { loadNotionDbs } from './integrations/notion'
 import { loadCustom } from './integrations/custom'
+import { loadIcs } from './integrations/ics'
 import { isTauri, setAutostart } from './platform'
 import { takeDevRules } from './vault'
 import { switchConnectionsTo } from './connections'
@@ -38,6 +39,8 @@ type Ctx = {
   create: (n: NewItem) => Promise<void>
   /** cria e devolve o item (para ligar a outra coisa, ex.: tópico de trilha) */
   createItem: (n: NewItem) => Promise<Item | null>
+  /** grava prazos importados (planilha); os que já existem (mesmo id) ficam de fora. Devolve quantos entraram. */
+  importItems: (items: ExternalItem[]) => Promise<number | null>
   /** sessões do cronômetro (últimos 120 dias) */
   sessions: StudySession[]
   books: Book[]
@@ -187,7 +190,7 @@ export function AppProvider({ store, children, onSignOut, owner }: { store: Stor
   const minutes = Math.max(1, settings.syncMinutes ?? 2)
   useEffect(() => {
     if (loading || !isTauri) return
-    const has = () => loadAccounts().some((a) => a.on) || loadNotionDbs().some((n) => n.keepSyncing) || Object.values(loadCustom()).some((c) => c.on)
+    const has = () => loadAccounts().some((a) => a.on) || loadNotionDbs().some((n) => n.keepSyncing) || Object.values(loadCustom()).some((c) => c.on) || loadIcs().some((l) => l.on)
     const tick = async () => { if (busyRef.current || !has()) return; busyRef.current = true; try { await syncRef.current() } finally { busyRef.current = false } }
     const first = setTimeout(() => void tick(), 5_000)
     const every = setInterval(() => void tick(), minutes * 60_000)
@@ -227,6 +230,13 @@ export function AppProvider({ store, children, onSignOut, owner }: { store: Stor
     logFocus: async (log) => {
       if (log.minutes < 1) return
       try { await store.addSession({ item_id: log.itemId, course: log.courseId, started_at: log.startedAt, minutes: log.minutes }); await loadSessions() } catch (e) { setError(msg(e)) }
+    },
+    importItems: async (list) => {
+      try {
+        const have = new Set((await store.list(true)).map((i) => `${i.source}|${i.external_id}`))
+        const fresh = list.filter((e) => !have.has(`${e.source}|${e.external_id}`))
+        await store.insertMany(fresh); await reload(); return fresh.length
+      } catch (e) { setError(msg(e)); return null }
     },
     createItem: async (n) => { try { const it = await store.create(n); await reload(); return it } catch (e) { setError(msg(e)); return null } },
     update: (id, p) => run(() => store.update(id, p)),

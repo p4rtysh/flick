@@ -9,6 +9,9 @@ import { isTauri } from '../lib/platform'
 import { forgetAccess, redirectUri, startConnect } from '../lib/spotify'
 import { addGoogleAccount, canConnectGoogle, loadAccounts, patchAccount, removeGoogleAccount, type GoogleAccount } from '../lib/integrations/google'
 import { importConnections, importedOtherVault, otherVaultSummary, skipOtherVault, claimUnclaimed, dismissedFor, dismissOrphansFor, dismissUnclaimedFor, orphanItems, orphansDismissedFor, unclaimedSummary } from '../lib/connections'
+import { csvToItems, decodeCsv, guessCsvMapping, parseCsv, type CsvMapping } from '../lib/csv'
+import { CAL_WINDOW_DAYS } from '../lib/integrations/calendar'
+import { fetchIcs, loadIcs, normalizeIcsUrl, patchIcs, removeIcs, saveIcs, type IcsLink } from '../lib/integrations/ics'
 import { connectorsDir, isApproved, listConnectors, loadCustom, openConnectorsFolder, patchCustom, type Connector } from '../lib/integrations/custom'
 import { getDatabase, guessMapping, loadNotionDbs, parseDatabaseId, patchNotionDb, removeNotionDb, saveNotionDb, type NotionConfig, type NotionMapping, type NotionProp } from '../lib/integrations/notion'
 
@@ -54,6 +57,7 @@ export function Accounts() {
   const accounts = loadAccounts()
   const notionDbs = loadNotionDbs()
   const notion = notionDbs.length > 0
+  const anyConn = accounts.length > 0 || notion || loadIcs().length > 0 || Object.keys(loadCustom()).length > 0
 
   const patch = (email: string, p: Parameters<typeof patchAccount>[1]) => { patchAccount(email, p); bumpIntegrations() }
   const removeAcc = async (email: string) => { if (confirm(`Desconectar ${accounts.find((a) => a.email === email)?.label ?? 'esta conta'}? Os prazos que já vieram dela continuam no app.`)) { await removeGoogleAccount(email); bumpIntegrations() } }
@@ -88,12 +92,12 @@ export function Accounts() {
         </div>
       )}
       <div className="row between"><span className="label">conexões</span>
-        {(accounts.length > 0 || notion) && isTauri && (
+        {anyConn && isTauri && (
           <button className="row primary pixel" style={{ background: 'none', border: 0, gap: 6, fontSize: 12 }} disabled={syncing} onClick={() => syncNow()}>
             <Icon name="clock" cell={1.5} />{syncing ? 'sincronizando...' : 'sincronizar agora'}</button>)}
       </div>
 
-      {isTauri && (accounts.length > 0 || notion) && (
+      {isTauri && anyConn && (
         <div className="row wrap" style={{ gap: 6, alignItems: 'center' }}>
           <span className="muted small">sincronizar a cada</span>
           {[2, 5, 10, 30].map((m) => <button key={m} className={'chip sm' + ((settings.syncMinutes ?? 2) === m ? ' on' : '')} onClick={() => saveSettings({ syncMinutes: m })}><span className="num">{m}min</span></button>)}
@@ -140,6 +144,8 @@ export function Accounts() {
           <button className="btn sm" disabled={!canConnectGoogle} onClick={() => setGoogleForm('new')}>conectar</button>
         </div>
 
+        <IcsRows />
+
         {notionDbs.map((n) => (
           <div key={n.databaseId}>
             <span className="icon-box sm"><Icon name="book" cell={1.5} /></span>
@@ -161,6 +167,8 @@ export function Accounts() {
           </div>
           <button className="btn sm" disabled={!isTauri} onClick={() => setNotionForm('new')}>conectar</button>
         </div>
+
+        <CsvRow />
 
         <CustomRows />
 
@@ -499,6 +507,183 @@ function CustomLog({ c, onClose: onClosed }: { c: Connector; onClose: () => void
         {s?.lastError && <span className="small late">{s.lastError}</span>}
         <pre style={{ margin: 0, maxHeight: 360, overflow: 'auto', padding: '10px 12px', background: 'var(--surface-2)', borderRadius: 8, fontSize: 12, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{s?.lastLog || '(o script não escreveu nada)'}</pre>
         <div className="row" style={{ gap: 8 }}><button className="btn ghost" onClick={() => void openConnectorsFolder(c.id)}>abrir pasta</button><button className="btn ghost" onClick={onClose}>fechar</button></div>
+      </div>
+    </div>
+  )
+}
+
+// ------------------------------------------------------------------ agendas por link .ics (Outlook, Apple, Moodle...)
+function IcsRows() {
+  const { bumpIntegrations, integrationsTick } = useApp()
+  const [form, setForm] = useState<IcsLink | 'new' | null>(null)
+  void integrationsTick
+  const links = loadIcs()
+  return (
+    <>
+      {links.map((l) => (
+        <div key={'ics-' + l.id}>
+          <span className="icon-box sm"><Icon name="calendar" cell={1.5} /></span>
+          <div className="grow col" style={{ gap: 1, minWidth: 0 }}>
+            <span className="truncate" style={{ fontWeight: 500, fontSize: 14 }}>{l.label}</span>
+            <span className={'small truncate ' + (l.lastError ? 'late' : 'muted')} title={l.lastError ?? ''}>agenda (.ics) · {l.lastError ?? ago(l.lastSync)}</span>
+          </div>
+          <Toggle on={l.on} label={`agenda ${l.label}`} onChange={(on) => { patchIcs(l.id, { on }); bumpIntegrations() }} />
+          <button className="btn ghost sm" onClick={() => setForm(l)}>ajustar</button>
+        </div>
+      ))}
+      <div>
+        <span className="icon-box sm"><Icon name="calendar" cell={1.5} /></span>
+        <div className="grow col" style={{ gap: 1 }}>
+          <span style={{ fontWeight: 500, fontSize: 14 }}>{links.length ? 'Conectar outra agenda por link' : 'Agenda por link (.ics)'}</span>
+          <span className="muted small">{!isTauri ? 'conecte pelo app do Windows' : 'Outlook, Apple, Moodle, portal da faculdade...'}</span>
+        </div>
+        <button className="btn sm" disabled={!isTauri} onClick={() => setForm('new')}>conectar</button>
+      </div>
+      {form && <IcsSetup link={form === 'new' ? null : form} onClose={() => { setForm(null); bumpIntegrations() }} />}
+    </>
+  )
+}
+
+function IcsSetup({ link: cur, onClose: onClosed }: { link: IcsLink | null; onClose: () => void }) {
+  const [closing, onClose] = useAnimatedClose(onClosed)
+  const desk = useIsDesktop()
+  const { syncNow } = useApp()
+  const [label, setLabel] = useState(cur?.label ?? '')
+  const [url, setUrl] = useState(cur?.url ?? '')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const [help, setHelp] = useState(false)
+
+  async function save() {
+    const u = normalizeIcsUrl(url)
+    if (!u) { setMsg({ ok: false, text: 'Cole o link inteiro (começa com https:// ou webcal://).' }); return }
+    if (loadIcs().some((x) => x.url === u && x.id !== cur?.id)) { setMsg({ ok: false, text: 'Essa agenda já está conectada.' }); return }
+    setBusy(true); setMsg({ ok: true, text: 'Baixando a agenda...' })
+    try {
+      const r = await fetchIcs(u, null)
+      const l: IcsLink = { id: cur?.id ?? crypto.randomUUID().slice(0, 8), label: label.trim() || r.name || 'Agenda', url: u, on: cur?.on ?? true, lastSync: cur?.lastSync ?? null, lastError: null }
+      saveIcs(l)
+      setMsg({ ok: true, text: `Conectada! ${r.items.length} evento(s) nos próximos ${CAL_WINDOW_DAYS} dias.` })
+      void syncNow()
+      setTimeout(onClose, 900)
+    } catch (e) { setMsg({ ok: false, text: (e as Error).message }) } finally { setBusy(false) }
+  }
+  const remove = () => { if (!cur || !confirm(`Desconectar ${cur.label}? Os eventos que já vieram dela continuam no app.`)) return; removeIcs(cur.id); onClose() }
+
+  return (
+    <div className={'modal-back' + (closing ? ' closing' : '')} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="card modal" style={{ width: desk ? 560 : '100%' }}>
+        <div className="row between"><h2 className="pixel" style={{ margin: 0, fontSize: 20 }}>{cur ? 'AGENDA POR LINK' : 'CONECTAR AGENDA POR LINK'}</h2>
+          <button className="icon-btn" aria-label="fechar" onClick={onClose}><Icon name="close" cell={1.5} /></button></div>
+        <span className="muted" style={{ fontSize: 14 }}>Qualquer calendário que tenha um link de assinatura (termina em <b>.ics</b> ou começa com <b>webcal://</b>). Os eventos dos próximos {CAL_WINDOW_DAYS} dias entram no Flick e se atualizam sozinhos.</span>
+        <button className="link-btn small" style={{ alignSelf: 'flex-start' }} onClick={() => setHelp(!help)}>{help ? '▾' : '▸'} onde acho esse link?</button>
+        {help && (
+          <div className="notice" style={{ flexDirection: 'column', gap: 4 }}>
+            <span><b>Outlook:</b> no site do Outlook, ⚙ Configurações → Calendário → Calendários compartilhados → Publicar um calendário → copie o link <b>ICS</b>.</span>
+            <span><b>Apple (iCloud):</b> no app Calendário, toque no ⓘ ao lado do calendário → ligue <b>Calendário Público</b> → Compartilhar Link.</span>
+            <span><b>Moodle:</b> Calendário → <b>Exportar calendário</b> → escolha os eventos → <b>Obter URL do calendário</b>.</span>
+            <span><b>Google:</b> use "Conectar conta Google" (lá a Agenda fica junto com o Gmail).</span>
+            <span className="small muted">Esse link funciona como uma senha da agenda: não compartilhe.</span>
+          </div>
+        )}
+        <label className="field"><span className="label">apelido</span>
+          <span className="input"><input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="ex.: Moodle, trabalho (vazio = nome da agenda)" /></span></label>
+        <label className="field"><span className="label">link da agenda</span>
+          <span className="input"><Icon name="link" /><input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://... ou webcal://..." autoComplete="off" spellCheck={false} /></span></label>
+        {msg && <span className={'small ' + (msg.ok ? 'green' : 'error')}>{msg.text}</span>}
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+          <button className="btn" disabled={busy || !url.trim()} onClick={() => void save()}>{busy ? 'testando...' : cur ? 'salvar' : 'testar e conectar'}</button>
+          {cur && <button className="btn ghost" style={{ color: 'var(--late)' }} onClick={remove}><Icon name="trash" cell={1.5} />desconectar</button>}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ------------------------------------------------------------------ importar planilha (CSV)
+function CsvRow() {
+  const [open, setOpen] = useState(false)
+  return (
+    <div>
+      <span className="icon-box sm"><Icon name="note" cell={1.5} /></span>
+      <div className="grow col" style={{ gap: 1 }}>
+        <span style={{ fontWeight: 500, fontSize: 14 }}>Importar planilha</span>
+        <span className="muted small">prazos de um arquivo CSV (Excel, Google Planilhas...)</span>
+      </div>
+      <button className="btn ghost sm" onClick={() => setOpen(true)}>importar</button>
+      {open && <ImportCsv onClose={() => setOpen(false)} />}
+    </div>
+  )
+}
+
+function ImportCsv({ onClose: onClosed }: { onClose: () => void }) {
+  const [closing, onClose] = useAnimatedClose(onClosed)
+  const desk = useIsDesktop()
+  const { importItems } = useApp()
+  const [file, setFile] = useState<string | null>(null)
+  const [rows, setRows] = useState<string[][] | null>(null)
+  const [map, setMap] = useState<CsvMapping | null>(null)
+  const [onlyFuture, setOnlyFuture] = useState(true)
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  async function pick(f: File | undefined) {
+    if (!f) return
+    setMsg(null)
+    const r = parseCsv(decodeCsv(await f.arrayBuffer()))
+    if (r.length < 2) { setMsg({ ok: false, text: 'Não achei linhas nessa planilha. A primeira linha precisa ter os nomes das colunas.' }); return }
+    setFile(f.name); setRows(r); setMap(guessCsvMapping(r[0]))
+  }
+  const res = rows && map ? csvToItems(rows, map, { onlyFuture }) : null
+  async function go() {
+    if (!res?.items.length) return
+    setBusy(true)
+    const n = await importItems(res.items)
+    setBusy(false)
+    if (n == null) return
+    setMsg({ ok: true, text: n === res.items.length ? `${n} prazo(s) importado(s)!` : `${n} prazo(s) novo(s); ${res.items.length - n} já estavam no Flick.` })
+    setTimeout(onClose, 1400)
+  }
+
+  const headers = rows?.[0] ?? []
+  const col = (label: string, key: keyof CsvMapping, optional = false) => map && (
+    <label className="field" style={{ flex: '1 1 160px' }}><span className="label">{label}</span>
+      <select className="input" value={map[key] ?? ''} onChange={(e) => setMap({ ...map, [key]: e.target.value === '' ? null : Number(e.target.value) })}>
+        {optional && <option value="">(nenhuma)</option>}
+        {headers.map((h, i) => <option key={i} value={i}>{h || `coluna ${i + 1}`}</option>)}
+      </select></label>
+  )
+  const fmt = (iso: string) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' })
+
+  return (
+    <div className={'modal-back' + (closing ? ' closing' : '')} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="card modal" style={{ width: desk ? 640 : '100%', maxHeight: '90vh', overflow: 'auto' }}>
+        <div className="row between"><h2 className="pixel" style={{ margin: 0, fontSize: 20 }}>IMPORTAR PLANILHA</h2>
+          <button className="icon-btn" aria-label="fechar" onClick={onClose}><Icon name="close" cell={1.5} /></button></div>
+        <span className="muted" style={{ fontSize: 14 }}>No Excel ou no Google Planilhas, salve como <b>CSV</b> (Arquivo → Salvar como / Fazer download → .csv). A primeira linha precisa ter os nomes das colunas, por exemplo: <b>Tarefa · Prazo · Hora · Matéria</b>.</span>
+        <label className="btn ghost" style={{ alignSelf: 'flex-start', cursor: 'pointer' }}>
+          <Icon name="note" cell={1.5} />{file ? `trocar arquivo (${file})` : 'escolher arquivo .csv'}
+          <input type="file" accept=".csv,.txt,text/csv" style={{ display: 'none' }} onChange={(e) => void pick(e.target.files?.[0])} />
+        </label>
+        {map && res && (<>
+          <div className="row wrap" style={{ gap: 8 }}>
+            {col('título', 'title')}{col('data do prazo', 'date')}{col('hora (opcional)', 'time', true)}
+            {col('matéria / projeto (opcional)', 'subtitle', true)}{col('tipo (opcional)', 'type', true)}{col('feito? (opcional)', 'done', true)}{col('notas (opcional)', 'notes', true)}
+          </div>
+          <div className="row wrap" style={{ gap: 6 }}>
+            <button className={'chip sm' + (onlyFuture ? ' on' : '')} onClick={() => setOnlyFuture(true)}>só de hoje em diante</button>
+            <button className={'chip sm' + (!onlyFuture ? ' on' : '')} onClick={() => setOnlyFuture(false)}>tudo (os que já passaram entram como feitos)</button>
+          </div>
+          <div className="notice" style={{ flexDirection: 'column', gap: 3 }}>
+            <span className="pixel" style={{ fontSize: 12 }}>{res.items.length} PRAZO(S) PARA IMPORTAR</span>
+            {res.items.slice(0, 5).map((i) => <span key={i.external_id!} className="small truncate">{fmt(i.due_at)} · <b>{i.title}</b> · {i.type}{i.subtitle ? ` · ${i.subtitle}` : ''}{i.status === 'feito' ? ' · feito' : ''}</span>)}
+            {res.items.length > 5 && <span className="small muted">e mais {res.items.length - 5}...</span>}
+            {res.skipped.length > 0 && <span className="small muted">{res.skipped.length} linha(s) de fora: {res.skipped.slice(0, 4).map((s) => `linha ${s.line} (${s.why})`).join(', ')}{res.skipped.length > 4 ? '...' : ''}</span>}
+          </div>
+          <span className="small muted">Pode importar a mesma planilha de novo: o que já entrou não duplica. Sem hora, o prazo fica às 23h59.</span>
+        </>)}
+        {msg && <span className={'small ' + (msg.ok ? 'green' : 'error')}>{msg.text}</span>}
+        {res && <div className="row" style={{ gap: 8 }}><button className="btn" disabled={busy || !res.items.length} onClick={() => void go()}>{busy ? 'importando...' : `importar ${res.items.length} prazo(s)`}</button></div>}
       </div>
     </div>
   )

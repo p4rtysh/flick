@@ -24,6 +24,12 @@
         },
         {
           "url": "https://api.notion.com/*"
+        },
+        {
+          "url": "https://*"
+        },
+        {
+          "url": "http://*"
         }
       ]
     }

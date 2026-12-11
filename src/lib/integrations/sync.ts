@@ -7,6 +7,7 @@ import { syncGmail } from './gmail'
 import { syncCalendar, CAL_WINDOW_DAYS } from './calendar'
 import { fetchNotionItems, loadNotionDbs, patchNotionDb } from './notion'
 import { applyRules, pastSeriesEnd } from '../series'
+import { icsAccount, loadIcs, patchIcs, syncIcs } from './ics'
 import { isActive, isDue, isRunning, listConnectors, loadCustom, runConnector } from './custom'
 
 export type SyncResult = { created: number; updated: number; removed: number; errors: string[]; newFromGmail: string[] }
@@ -27,6 +28,12 @@ export async function runSync(store: Store, s: Settings, opts: { notionNow?: boo
     } catch (e) {
       patchAccount(acc.email, { lastError: errMsg(e) }); res.errors.push(`${acc.label}: ${errMsg(e)}`)
     }
+  }
+
+  // agendas por link .ics (Outlook, Apple, Moodle...): entram como eventos da Agenda
+  for (const l of loadIcs().filter((x) => x.on)) {
+    try { cal.push(...(await syncIcs(l))); calOk.add(icsAccount(l)); patchIcs(l.id, { lastSync: new Date().toISOString(), lastError: null }) }
+    catch (e) { patchIcs(l.id, { lastError: errMsg(e) }); res.errors.push(`${l.label}: ${errMsg(e)}`) }
   }
 
   const notion: ExternalItem[] = []
@@ -99,5 +106,6 @@ export async function runSync(store: Store, s: Settings, opts: { notionNow?: boo
 /** Nome curto da conta para mostrar nos cards ("GMAIL · vagas"). */
 export function accountLabel(email: string | null): string | null {
   if (!email) return null
+  if (email.startsWith('ics:')) return loadIcs().find((l) => icsAccount(l) === email)?.label ?? null
   return loadAccounts().find((a) => a.email === email)?.label ?? null // conta não conectada aqui: sem o começo do e-mail
 }

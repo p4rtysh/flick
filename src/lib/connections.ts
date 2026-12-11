@@ -3,7 +3,7 @@
 // e o de quem entrou volta. Sem isso, outra conta enxergava (e sincronizava!) os e-mails da conta anterior.
 import { persistVault } from './vault'
 
-export const CONN_KEYS = ['flick.google', 'flick.notion', 'flick.mailcache', 'flick.custom']
+export const CONN_KEYS = ['flick.google', 'flick.notion', 'flick.mailcache', 'flick.custom', 'flick.ics']
 export const OWNER_KEY = 'flick.connOwner'
 export const STASH_PREFIX = 'flick.conn.'
 /** pacote de antes desta versão (não se sabe de qual conta era): a pessoa confirma no app */
@@ -76,7 +76,8 @@ export const dismissedFor = (owner: string, ls: Storage = localStorage) => ls.ge
  *  (ex.: sobras do bug de antes da separação por conta). */
 export function orphanItems<T extends { source: string; account: string | null }>(items: T[], connectedEmails: string[]): T[] {
   const mine = new Set(connectedEmails.map((e) => e.toLowerCase()))
-  return items.filter((i) => (i.source === 'gmail' || i.source === 'gcal') && !!i.account && !mine.has(i.account.toLowerCase()))
+  // agendas por link .ics (conta "ics:...") não são contas de e-mail: ficam de fora
+  return items.filter((i) => (i.source === 'gmail' || i.source === 'gcal') && !!i.account && !i.account.startsWith('ics:') && !mine.has(i.account.toLowerCase()))
 }
 export const orphansDismissedFor = (owner: string, ls: Storage = localStorage) => ls.getItem(`flick.orphansDismissed.${owner}`) === '1'
 export const dismissOrphansFor = (owner: string, ls: Storage = localStorage) => ls.setItem(`flick.orphansDismissed.${owner}`, '1')

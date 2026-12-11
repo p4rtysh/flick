@@ -115,8 +115,18 @@ Isso só funciona no **app do Windows**: é ele que lê as suas contas, a cada 1
 Tudo fica em **ajustes → conexões**, e o próprio Flick explica cada passo na tela:
 - **Gmail** (com uma "senha de app" do Google): e-mails de processos seletivos e os que batem com as suas **regras** viram prazos. O Flick **só lê**: não apaga, não responde e nem marca como lido. A senha fica no **Gerenciador de Credenciais do Windows**, nunca num arquivo.
 - **Google Agenda** (com o "endereço secreto no formato iCal"): os seus eventos aparecem no Flick.
+- **Agenda por link (.ics)**: qualquer outro calendário que tenha um link de assinatura, como Outlook, Apple (iCloud), Moodle e muitos portais de faculdade. Cole o link (começa com `https://` ou `webcal://`) e os eventos entram como os da Google Agenda. Em "onde acho esse link?" o Flick mostra o caminho no Outlook, na Apple e no Moodle. Esse link funciona como uma senha da agenda: não compartilhe.
 - **Notion**: importa um banco de tarefas.
 - **Conexão personalizada** (para quem programa): um script seu que lê a plataforma do seu curso ou trabalho. Veja o [guia de conexões personalizadas](../CONECTORES.md).
+
+### Importar uma planilha (funciona no PC e no celular)
+
+Tem os prazos numa planilha do Excel ou do Google Planilhas? Em **ajustes → conexões → Importar planilha**:
+1. Na planilha, deixe na primeira linha os nomes das colunas (por exemplo: **Tarefa · Prazo · Hora · Matéria**) e salve como **CSV** (Excel: Arquivo → Salvar como → CSV; Google Planilhas: Arquivo → Fazer download → .csv).
+2. Escolha o arquivo no Flick. Ele adivinha qual coluna é o quê; se errar, é só trocar.
+3. Escolha **só de hoje em diante** ou **tudo** (os que já passaram entram como feitos) e aperte **importar**.
+
+Datas como `12/12/2026`, `12/12/26`, `12/12` ou `2026-12-12` funcionam. Sem hora, o prazo fica às 23h59. Importar a mesma planilha de novo não duplica nada.
 
 ---
 
