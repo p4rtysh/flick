@@ -172,8 +172,9 @@ button.chip { cursor: pointer; }
 
 /* ---------- info rows ---------- */
 .rows { padding: 0 14px; }
-.rows > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; }
-.rows > div + div { border-top: 2px solid var(--surface-2); }
+/* janelinhas (modal-back) abertas de dentro de uma lista não pegam o estilo de linha: ficavam coladas à esquerda */
+.rows > div:not(.modal-back) { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; }
+.rows > div:not(.modal-back) + div:not(.modal-back) { border-top: 2px solid var(--surface-2); }
 
 /* ---------- estampa ---------- */
 .pattern { position: fixed; inset: 0; pointer-events: none; z-index: 0; color: var(--primary); opacity: var(--doodle-opacity); }
