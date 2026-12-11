@@ -32,7 +32,7 @@
 - **Diz quando começar.** Você conta quanto tempo a tarefa leva e o Flick calcula o "comece até", com folga.
 - **Mostra a sua semana** num gráfico, para ver de longe qual dia está pesado.
 - **Busca prazos sozinho** (no app do Windows): e-mails de processos seletivos no **Gmail**, eventos da **Google Agenda** ou de qualquer agenda com link (Outlook, iCloud, Moodle...), e tarefas do **Notion**. E importa **planilhas** do Excel ou do Google Planilhas (essa funciona no celular também).
-- **Pomodoro com tomatinho**, sequência de dias **"em dia"**, sons fofinhos e três temas: claro rosa, escuro e laranja.
+- **Pomodoro com tomatinho**, sequência de dias **"em dia"**, sons fofinhos e três temas: claro rosa, escuro e laranja. Outros temas ainda estão em desenvolvimento.
 
 ## Como começar
 
@@ -50,7 +50,7 @@ O Flick já abre com alguns **prazos de exemplo** para você ver como funciona. 
 
 - Sem conta nenhuma, tudo fica **só no seu aparelho**.
 - Para o PC e o celular verem os mesmos prazos, você liga um **Supabase seu** (um banco de dados grátis na internet). Ninguém mais vê os seus prazos, nem quem fez o Flick. [Como fazer](docs/INSTALAR.md#2-ver-os-mesmos-prazos-no-pc-e-no-celular-opcional).
-- O Gmail é **só lido**: o Flick não apaga, não responde e nem marca como lido. As senhas ficam no cofre do Windows, nunca num arquivo.
+- O Gmail é **só lido**: o Flick não apaga, não responde e nem marca como lido. As senhas ficam no cofre do sistema.
 
 ## Para devs
 
@@ -62,4 +62,4 @@ O Flick é feito com React + TypeScript (um código só para o PC e o celular), 
 
 ## Licença
 
-[MIT](LICENSE): pode usar, copiar e modificar, mantendo o aviso de licença.
+[MIT](LICENSE): pode usar, copiar e modificar, mantendo o aviso de licença. :p
