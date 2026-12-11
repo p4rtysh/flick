@@ -1,0 +1,15 @@
+{
+  "version": "0.1.11",
+  "notes": "README novo: vitrine para quem só quer usar, guia separado para devs\n\nO README misturava quem só quer usar com quem vai programar (Rust, C++...),\ne quem não programa achava que precisava de tudo aquilo. Agora:\n- README: o que o Flick faz, prints da tela inicial, onde baixar e privacidade\n- docs/DESENVOLVER.md: preparar o PC, comandos, versões, conexões por dentro\n- tools/preparar-pc.ps1: instala Node, Rust e C++ pelo winget e roda o npm install\n- widget do iPhone foi para o INSTALAR.md; prints-guia.mjs tira os prints da tela inicial\n- sem emojis nos guias\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+  "pub_date": "2026-12-11T17:50:08.594Z",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTeXNWUno4T0pPUlU0ZWdYMzJueUZhVG05MjZlaXNlZDlkUkkwcEtJbytReXFOUC9yc2NZNkgveStmSXIya21RYWRmdHRDY2VOWHdiQVZwUW5HM25HZ0RwZHdJbjFzMUFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDExNDAyCWZpbGU6RmxpY2tfMC4xLjExX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjEuMTEKdzVlWlpnYXg1QVh4RUFWTGdxZHJXRXd2ZnhYUzVQemhjYVQ0S0RReStudUFqWGV1azhzV1dSVHV4cHRJUVZOUllHaS8ybmFPMitsVjY1Q1dzcy9zRFE9PQo=",
+      "url": "https://github.com/p4rtysh/flick/releases/download/v0.1.11/Flick_0.1.11_x64-setup.exe"
+    },
+    "windows-x86_64-nsis": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTeXNWUno4T0pPUlU0ZWdYMzJueUZhVG05MjZlaXNlZDlkUkkwcEtJbytReXFOUC9yc2NZNkgveStmSXIya21RYWRmdHRDY2VOWHdiQVZwUW5HM25HZ0RwZHdJbjFzMUFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDExNDAyCWZpbGU6RmxpY2tfMC4xLjExX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjEuMTEKdzVlWlpnYXg1QVh4RUFWTGdxZHJXRXd2ZnhYUzVQemhjYVQ0S0RReStudUFqWGV1azhzV1dSVHV4cHRJUVZOUllHaS8ybmFPMitsVjY1Q1dzcy9zRFE9PQo=",
+      "url": "https://github.com/p4rtysh/flick/releases/download/v0.1.11/Flick_0.1.11_x64-setup.exe"
+    }
+  }
+}
