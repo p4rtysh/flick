@@ -1,185 +1,64 @@
-# Flick ♥
+<p align="center">
+  <img src="design/icone/icon-1024.png" alt="Gatinho do Flick" width="120">
+</p>
+
+<h1 align="center">Flick</h1>
+
+<p align="center">
+  <b>Todos os seus prazos num lugar só, com aviso antes de cada um.</b><br>
+  Trabalhos, provas, cursos, entrevistas, compromissos e o resto da vida.<br>
+  Grátis, de código aberto, e os seus dados ficam com você.
+</p>
+
+<p align="center">
+  <a href="https://github.com/p4rtysh/flick/releases/latest"><b>Baixar para Windows</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://flickapp-kappa.vercel.app"><b>Abrir no celular ou no navegador</b></a>
+  &nbsp;·&nbsp;
+  <a href="docs/INSTALAR.md"><b>Guia passo a passo</b></a>
+</p>
+
+<p align="center">
+  <img src="docs/img/inicio-pc.png" alt="Tela inicial do Flick no computador" width="640">
+  &nbsp;
+  <img src="docs/img/inicio-celular.png" alt="Tela inicial do Flick no celular, no tema escuro" width="190">
+</p>
 
 > No Valorant, "flick" é reagir em milissegundos quando o inimigo aparece na tela. Aqui é a mesma ideia: reagir rápido às suas tarefas.
 
-Central pessoal de prazos: trabalhos, provas, cursos, processos seletivos, eventos e o resto da vida.
-Um código só (React + TypeScript) que vira:
+## O que o Flick faz
 
-- **app de Windows** com [Tauri](https://tauri.app): leve, com ícone na bandeja, notificações do sistema e opção de iniciar com o Windows
-- **app de celular** (Android e iPhone) como PWA, instalado pelo navegador
+- **Avisa antes de cada prazo**, no PC e no celular: dias antes, no "hora de começar" e num resumo do dia. Tem horário de silêncio.
+- **Diz quando começar.** Você conta quanto tempo a tarefa leva e o Flick calcula o "comece até", com folga.
+- **Mostra a sua semana** num gráfico, para ver de longe qual dia está pesado.
+- **Busca prazos sozinho** (no app do Windows): e-mails de processos seletivos no **Gmail**, eventos da **Google Agenda** ou de qualquer agenda com link (Outlook, iCloud, Moodle...), e tarefas do **Notion**. E importa **planilhas** do Excel ou do Google Planilhas (essa funciona no celular também).
+- **Pomodoro com tomatinho**, sequência de dias **"em dia"**, sons fofinhos e três temas: claro rosa, escuro e laranja.
 
-Funciona de cara no **modo local**, com prazos de exemplo e dados guardados só no aparelho. Para o PC e o celular verem os mesmos prazos, cada pessoa conecta **o próprio Supabase** (grátis) dentro do app.
+## Como começar
 
-## 👉 Só quer usar o Flick?
+Escolha onde quer usar. O [guia passo a passo](docs/INSTALAR.md) explica tudo com prints e não precisa saber programar.
 
-Siga o **[guia de instalação](docs/INSTALAR.md)**: baixar, instalar, sincronizar com o celular e o que fazer quando algo dá errado. Não precisa saber programar.
-
-O resto desta página é para quem quer **mexer no código**. Quer ligar a plataforma do seu curso ou trabalho com um script seu? Veja **[conexões personalizadas](CONECTORES.md)**.
-
----
-
-## 1. O que instalar no Windows (uma vez só)
-
-1. **Node.js LTS**: https://nodejs.org
-2. **Rust**: https://rustup.rs (baixe o `rustup-init.exe` e aceite o padrão)
-3. **Microsoft C++ Build Tools**: https://visualstudio.microsoft.com/visual-cpp-build-tools/
-   No instalador, marque **"Desenvolvimento para desktop com C++"**.
-4. **WebView2**: já vem no Windows 10 atualizado e no 11. Se faltar, o instalador do app baixa sozinho.
-
-Depois, abra o terminal na pasta do projeto e rode:
-
-```bash
-npm install
-```
-
-## 2. Rodar
-
-| Comando | O que faz |
+| Onde | Como |
 |---|---|
-| `npm run dev` | abre no navegador (http://localhost:5173). Bom para mexer no visual |
-| `npm run app:dev` | abre como **app do Windows**. A primeira vez demora alguns minutos compilando o Rust |
-| `npm test` | roda os testes (detector, agenda, Notion) |
-| `npm run app:build` | gera o **instalador** em `src-tauri/target/release/bundle/nsis/Flick_0.1.0_x64-setup.exe` |
+| **Windows** | Baixe o arquivo que termina em `_x64-setup.exe` na [página de versões](https://github.com/p4rtysh/flick/releases/latest) e abra. Ele se atualiza sozinho. [Passo a passo →](docs/INSTALAR.md#1-instalar-no-computador-windows) |
+| **Celular** (Android ou iPhone) | Abra [flickapp-kappa.vercel.app](https://flickapp-kappa.vercel.app) e instale pela tela do navegador. [Passo a passo →](docs/INSTALAR.md#3-instalar-no-celular-android-ou-iphone) |
+| **Navegador** | Abra [flickapp-kappa.vercel.app](https://flickapp-kappa.vercel.app). Funciona sem instalar nada. [Passo a passo →](docs/INSTALAR.md#ou-usar-pelo-navegador) |
 
-Depois de instalar:
-- o **X** da janela fecha **para a bandeja** (perto do relógio). O app continua rodando e avisando
-- para sair de vez: clique com o botão direito no ícone da bandeja → **Sair**
-- em **ajustes → aplicativo** você liga ou desliga "Iniciar com o Windows"
+O Flick já abre com alguns **prazos de exemplo** para você ver como funciona. Apague quando quiser.
 
-### Atualizar para a versão mais nova
+## Seus dados são seus
 
-```bash
-git pull
-npm install   # só quando avisarem que mudou alguma biblioteca (não faz mal rodar sempre)
-```
+- Sem conta nenhuma, tudo fica **só no seu aparelho**.
+- Para o PC e o celular verem os mesmos prazos, você liga um **Supabase seu** (um banco de dados grátis na internet). Ninguém mais vê os seus prazos, nem quem fez o Flick. [Como fazer](docs/INSTALAR.md#2-ver-os-mesmos-prazos-no-pc-e-no-celular-opcional).
+- O Gmail é **só lido**: o Flick não apaga, não responde e nem marca como lido. As senhas ficam no cofre do Windows, nunca num arquivo.
 
-Se o `npm run app:dev` estiver aberto, ele recarrega sozinho depois do `git pull`.
+## Para devs
 
-## 3. Notificações
+O Flick é feito com React + TypeScript (um código só para o PC e o celular), [Tauri](https://tauri.app) no app do Windows e Supabase para sincronizar.
 
-- **No PC:** os avisos saem enquanto o app está aberto ou na bandeja. Use o botão **"testar notificação"** em ajustes
-- Avisos que existem: as antecedências de cada tipo (ex.: prova 7d, 2d e 1d antes), o **"hora de começar"** (calculado pela duração), o **resumo diário** e **"novo prazo do Gmail"**. Durante o horário de silêncio, nada é enviado
-- **No iPhone:** por enquanto, só com o app aberto. O aviso com o app fechado (push de verdade) é a próxima etapa
-
-## 4. Sincronizar PC e celular (Supabase, gratuito)
-
-Não precisa de `.env`: o Supabase é escolhido **dentro do app** (ajustes → conexões → Sincronização), e cada pessoa usa o seu. O passo a passo para criar o projeto está no [guia de instalação](docs/INSTALAR.md#2-ver-os-mesmos-prazos-no-pc-e-no-celular-opcional); as tabelas ficam num arquivo só, [`supabase/flick.sql`](supabase/flick.sql) (as migrações separadas estão em `supabase/migrations/`).
-
-> O `.env` (copiado de `.env.example`) continua funcionando só para desenvolvimento: se existir, vira o Supabase padrão do seu `npm run dev`. **Nunca** coloque essas variáveis na Vercel nem no GitHub Actions: o app publicado não deve trazer o Supabase de ninguém.
-
-## 5. Publicar a versão do celular (Vercel, gratuito)
-
-O PWA precisa estar na internet com HTTPS:
-
-1. Em https://vercel.com, **Add New → Project** e importe este repositório. O `vercel.json` já diz tudo (Vite, `npm run build`, pasta `dist`).
-2. **Não** adicione variáveis de ambiente: cada pessoa conecta o próprio Supabase no app.
-3. Cada push na `main` publica de novo sozinho. O ramo `updates` (só o `latest.json` do atualizador) não gera publicação.
-
-### Widget na tela de início (Scriptable)
-
-O iPhone só deixa apps nativos terem widget. Então o widget do Flick roda no **Scriptable** (grátis, App Store):
-
-1. Instale o **Scriptable**
-2. No Safari, abra `https://flickapp-kappa.vercel.app/widget.js` (ou o endereço do seu próprio deploy), selecione tudo e copie
-3. No Scriptable, toque em **+**, cole, renomeie para **Flick** e toque no ▶. Ele pede o **código do Flick** (no app: ajustes → conexões → Sincronização → ajustar → copiar código) e depois o seu e-mail e senha. Tudo fica no Keychain do iPhone
-4. Na tela de início: segure → **Editar → Adicionar Widget → Scriptable** → escolha o tamanho → toque no widget → **Script: Flick**
-
-Ele mostra os próximos prazos pendentes e atualiza sozinho (o iPhone decide quando, em geral a cada 15–30 min).
-
-## Abrir pelo atalho (sem terminal)
-
-Uma vez, na pasta do Flick:
-
-```powershell
-npm run app:build
-```
-
-Demora uns 10 minutos na primeira vez. No fim, ele cria o instalador em
-`src-tauri\target\release\bundle\nsis\Flick_0.1.0_x64-setup.exe`. Dê dois cliques, instale (não pede administrador)
-e o Flick aparece no **menu Iniciar** (e, se quiser, na área de trabalho). Daí é só clicar.
-
-**Atualizações:** dê dois cliques em `atualizar-flick.bat` (na pasta do Flick). Ele baixa a versão nova, monta e reinstala sozinho.
-O `npm run app:dev` continua servindo para testar mudanças na hora.
-
-## 6. Conectar Gmail e Google Agenda (várias contas, sem Google Cloud)
-
-O **app do Windows é a central**: ele lê as contas a cada 10 minutos, enquanto o PC está ligado (aberto ou na bandeja). Com o Supabase ligado, os prazos aparecem no iPhone também.
-
-Em **ajustes → conexões → conectar conta Google**, para cada conta:
-
-**Gmail: senha de app**
-1. Em https://myaccount.google.com/security, ligue a **verificação em duas etapas** (obrigatório para a senha de app)
-2. Abra https://myaccount.google.com/apppasswords, digite o nome **Flick** e clique em **Criar**
-3. Copie as **16 letras** e cole no app. Ele testa o login na hora
-   - A senha fica guardada no **Gerenciador de Credenciais do Windows** (procure "Gerenciador de Credenciais" no menu Iniciar → *Credenciais do Windows* → `flick-gmail`), nunca em arquivo comum
-   - A senha de app dá acesso à caixa inteira, mas o Flick **só lê**, e nem marca os e-mails como lidos
-   - Para cortar o acesso a qualquer momento: apague a senha em *apppasswords* ou desconecte a conta no app
-
-**Agenda: link secreto iCal (opcional)**
-1. No computador, abra o **Google Agenda → ⚙ Configurações**
-2. À esquerda, clique na agenda → **Integrar agenda**
-3. Copie o **Endereço secreto no formato iCal** e cole no app (um link por linha, se forem várias agendas)
-   - Esse link é como uma senha da agenda: não compartilhe. Se vazar, use **Redefinir** ali mesmo
-
-**O que o app faz com cada conta:**
-- **Gmail:** na 1ª vez, olha os últimos 14 dias da caixa de entrada (sem Promoções e Social). Depois, só o que chegou de novo. O que bater com o **detector de vagas** ou com as suas **regras** vira prazo, marcado com **"confirmar prazo"**. O prazo é lido do texto ("expira em 72 horas", "até 12/12 às 23h59"...). Se não houver prazo escrito, fica 3 dias depois de chegar
-- **Agenda:** eventos dos próximos 45 dias, incluindo os que se repetem (aula toda terça, por exemplo). Se mudarem na agenda, mudam no app. Se forem apagados, saem do app. O Google pode levar alguns minutos para atualizar o link iCal
-- **Sem duplicados:** o mesmo e-mail ou convite em duas contas vira um prazo só
-- Cada conta tem um **apelido**, e os cards mostram a origem: `GMAIL · vagas`. Nas **regras**, dá para limitar uma regra a uma conta só
-- Apagar um prazo que veio de uma integração só o esconde, para ele não voltar na próxima leitura
-
-## 7. Importar o Notion
-
-1. Em https://www.notion.so/my-integrations → **Nova integração** (interna). Copie o **segredo** (`ntn_...`)
-2. No seu banco de tarefas: **•••** (canto superior direito) → **Conexões** → adicione a integração
-3. No app: **ajustes → conexões → Notion → conectar**. Cole o segredo e o link do banco (**Compartilhar → Copiar link**) e clique em **carregar banco**
-4. Confira as colunas que o app escolheu sozinho (título, data, concluído, matéria) e escolha:
-   - **só de hoje em diante** (recomendado, já que o banco parou no meio do ano), ou
-   - **tudo**: os antigos entram como "feitos", para não aparecerem atrasados nem quebrarem sua sequência "em dia"
-5. **importar**. Se quiser que tarefas novas do Notion continuem vindo, ligue **"continuar buscando novidades"**
-
-## Estrutura
-
-```
-src/
-  App.tsx               escolhe modo local ou conta (Supabase)
-  Shell.tsx             layout: celular (barra inferior) e PC (menu lateral + barra de título)
-  pages/                Início, Detalhe, Novo prazo, Calendário, Regras, Ajustes
-  components/
-    PixelIcon.tsx       ícones em pixel art (grade de "#")
-    Pattern.tsx         estampa do fundo
-    ui.tsx              cards, semana, selo "em dia", chips...
-  lib/
-    logic.ts            "comece até", carga da semana, sequência sem atraso, datas
-    store.ts            dados: modo local (localStorage) e Supabase
-    notifier.ts         decide quando avisar
-    platform.ts         integração com o Windows (Tauri)
-    integrations/
-      detector.ts       detector de vagas + leitura de prazos no texto (com testes)
-      google.ts         contas Google (senha de app no cofre do Windows)
-      gmail.ts          lê e-mails novos (IMAP, pelo Rust)
-      calendar.ts       lê os links iCal das agendas (com testes)
-      notion.ts         lê o banco do Notion (com testes)
-      sync.ts           junta tudo sem duplicar
-  styles/theme.css      cores dos temas claro, escuro e laranja
-src-tauri/              app de Windows (Rust): janela, bandeja, iniciar com o Windows, IMAP do Gmail (src/mail.rs)
-supabase/migrations/    tabelas do banco
-```
-
-**Como o "comece até" é calculado:** prazo − duração − folga, onde a folga é igual à duração (no mínimo 1h), arredondando para a meia hora anterior. Ex.: trabalho de 2h que vence sexta às 23h59 → comece até sexta às 19h30. Dá para ajustar em `startBy()`, no `lib/logic.ts`.
-
-## Próximas etapas
-
-- [x] Gmail + Google Agenda com várias contas
-- [x] Importar banco do Notion
-- [ ] Ler Gmail/Agenda num servidor (funciona com o PC desligado) + **push no iPhone** com o app fechado
-- [ ] Cronômetro para comparar o tempo estimado com o tempo real
-
-## Atualização automática (PC)
-
-O GitHub monta o instalador a cada push (`.github/workflows/release.yml`) e publica uma release
-com o `latest.json`. O Flick procura versão nova ao abrir e a cada 2h (ou pela bandeja → Atualizar Flick)
-e se instala sozinho. Segredo do repositório: `TAURI_SIGNING_PRIVATE_KEY`. O app publicado não traz nenhum Supabase dentro: cada pessoa usa o seu. O `atualizar-flick.bat` continua funcionando como plano B (monta no PC).
+- **Quer mexer no código?** Veja **[como preparar o PC e rodar o projeto](docs/DESENVOLVER.md)**. Um script instala tudo o que falta com um comando só.
+- **Quer ligar a plataforma do seu curso ou trabalho?** Escreva um script seu e ele vira prazos no Flick: **[conexões personalizadas](CONECTORES.md)**.
+- Achou um problema ou tem uma ideia? Abra um [*issue*](https://github.com/p4rtysh/flick/issues).
 
 ## Licença
 

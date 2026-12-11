@@ -1,4 +1,4 @@
-# Como usar o Flick 🐱
+# Como usar o Flick
 
 O Flick junta os seus prazos (trabalhos, provas, cursos, entrevistas, compromissos) num lugar só e avisa antes de cada um.
 Ele é grátis, e **os seus dados ficam com você**: no seu computador ou num banco de dados grátis que é só seu.
@@ -106,6 +106,17 @@ O Flick do celular é um site que vira app (um "PWA"): fica com ícone na tela d
 
    ![Conectar no celular](img/celular-conectar.png)
 
+### Widget na tela de início do iPhone (opcional)
+
+O iPhone só deixa apps da App Store terem widget, então o widget do Flick roda no **Scriptable** (grátis, App Store). Ele precisa do Supabase conectado.
+
+1. Instale o **Scriptable**.
+2. No Safari, abra `https://flickapp-kappa.vercel.app/widget.js`, selecione tudo e copie.
+3. No Scriptable, toque em **+**, cole, renomeie para **Flick** e toque no botão de rodar (o triângulo). Ele pede o **código do Flick** (no app: **ajustes → conexões → Sincronização → ajustar → copiar código**) e depois o seu e-mail e senha. Tudo fica guardado no Keychain do iPhone.
+4. Na tela de início: segure → **Editar → Adicionar Widget → Scriptable** → escolha o tamanho → toque no widget → **Script: Flick**.
+
+Ele mostra os próximos prazos pendentes e se atualiza sozinho (o iPhone decide quando, em geral a cada 15–30 minutos).
+
 ---
 
 ## 4. Ligar Gmail, Google Agenda e Notion (opcional)
@@ -132,7 +143,7 @@ Datas como `12/12/2026`, `12/12/26`, `12/12` ou `2026-12-12` funcionam. Sem hora
 
 ## Quando algo dá errado
 
-**"Seu Supabase dormiu 💤"**
+**"Seu Supabase dormiu"**
 
 ![Supabase dormiu](img/supabase-dormiu.png)
 

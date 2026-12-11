@@ -51,7 +51,11 @@ async function shot(name, clipSel) {
 }
 
 const CLOUD = { 'flick.supabase': JSON.stringify({ url: 'https://seu-projeto.supabase.co', key: 'sb_publishable_exemplo1234567890' }) }
+const theme = (t) => js(`document.querySelectorAll('[data-theme]').forEach((e) => { e.dataset.theme = ${JSON.stringify(t)} }); document.documentElement.dataset.theme = ${JSON.stringify(t)}; return 1`)
 try {
+  // 0) tela inicial com os prazos de exemplo (vai no README): PC no tema claro, celular no escuro
+  await device('pc'); await fakeSupabase(200); await fresh(); await shot('inicio-pc.png')
+  await device('phone'); await fresh(); await theme('escuro'); await shot('inicio-celular.png')
   // 1) PC: tela de conectar (primeiro: colar o código)
   await device('pc'); await fakeSupabase(200); await fresh()
   console.log(await click('ajustes')); console.log(await js(`const rows = [...document.querySelectorAll('*')].filter((e) => e.querySelector(':scope > * button, button') && /^Sincroniza/.test(e.innerText?.trim() ?? '') && e.querySelectorAll('button').length === 1); const row = rows.at(-1); if (!row) return 'sem linha'; const b = row.querySelector('button'); b.scrollIntoView({ block: 'center' }); b.click(); await new Promise((r) => setTimeout(r, 700)); return 'ok ' + b.textContent`))

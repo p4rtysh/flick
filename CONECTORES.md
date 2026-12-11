@@ -1,4 +1,4 @@
-# Conexões personalizadas 🔌
+# Conexões personalizadas
 
 Para quem programa. Seu curso, faculdade ou trabalho usa uma plataforma que o Flick não conhece? Escreva um script que leia os prazos dela, e o Flick roda o script sozinho e mostra os prazos junto com o resto.
 
@@ -6,7 +6,7 @@ Para quem programa. Seu curso, faculdade ou trabalho usa uma plataforma que o Fl
 - O script pode ser em qualquer linguagem (Python, Node, PowerShell...). Ele só precisa **escrever o resultado na saída**.
 - Os scripts ficam **no seu PC**, numa pasta sua. Nada vai para o GitHub nem para outras pessoas.
 
-> ⚠️ **Segurança.** Uma conexão personalizada é um programa rodando no seu computador, com as suas permissões: ele pode ler e mudar os seus arquivos. **Só ative scripts que você escreveu ou que você leu e entendeu.** Nunca rode um script que alguém mandou "para você testar" sem ler. O Flick mostra o comando e pede confirmação antes de ativar, e pede de novo se o `conector.json` mudar, mas ele **não** confere o que o script faz.
+> **Atenção, segurança.** Uma conexão personalizada é um programa rodando no seu computador, com as suas permissões: ele pode ler e mudar os seus arquivos. **Só ative scripts que você escreveu ou que você leu e entendeu.** Nunca rode um script que alguém mandou "para você testar" sem ler. O Flick mostra o comando e pede confirmação antes de ativar, e pede de novo se o `conector.json` mudar, mas ele **não** confere o que o script faz.
 
 ---
 
