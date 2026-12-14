@@ -7,7 +7,11 @@ export async function windowAction(action: 'minimize' | 'maximize' | 'close') {
   const w = getCurrentWindow()
   if (action === 'minimize') await w.minimize()
   else if (action === 'maximize') await w.toggleMaximize()
-  else await w.hide() // fechar = esconder na bandeja; sair pelo menu da bandeja
+  else {
+    // fechar = esconder na bandeja (e pedir ao WebView2 para economizar memória); sair pelo menu da bandeja
+    const { invoke } = await import('@tauri-apps/api/core')
+    await invoke('hide_to_tray').catch(() => w.hide())
+  }
 }
 
 export async function ensureNotifyPermission(): Promise<boolean> {

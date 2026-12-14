@@ -1,7 +1,7 @@
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    AppHandle, Emitter, Manager, WindowEvent,
+    AppHandle, Emitter, Manager, WebviewWindow, WindowEvent,
 };
 use tauri_plugin_autostart::MacosLauncher;
 
@@ -12,10 +12,39 @@ mod media;
 /// Traz a janela principal de volta (da bandeja ou minimizada).
 fn show_main(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
+        save_memory(&w, false);
         let _ = w.show();
         let _ = w.unminimize();
         let _ = w.set_focus();
     }
+}
+
+/// Esconde na bandeja (o app continua sincronizando e avisando).
+fn hide_main(w: &WebviewWindow) {
+    let _ = w.hide();
+    save_memory(w, true);
+}
+
+#[tauri::command]
+fn hide_to_tray(window: WebviewWindow) { hide_main(&window) }
+
+/// Com a janela escondida ou minimizada, pede ao WebView2 para gastar menos memória
+/// (nível "baixo": ele libera o que dá; os scripts continuam rodando, então os avisos seguem).
+/// Ao mostrar de novo, volta ao normal.
+fn save_memory(w: &WebviewWindow, low: bool) {
+    #[cfg(windows)]
+    let _ = w.with_webview(move |wv| unsafe {
+        use webview2_com::Microsoft::Web::WebView2::Win32::{
+            ICoreWebView2_19, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL,
+        };
+        use windows_core::Interface;
+        let Ok(core) = wv.controller().CoreWebView2() else { return };
+        let Ok(core19) = core.cast::<ICoreWebView2_19>() else { return }; // WebView2 antigo: sem essa opção
+        let level = if low { COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW } else { COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL };
+        let _ = core19.SetMemoryUsageTargetLevel(level);
+    });
+    #[cfg(not(windows))]
+    let _ = (w, low);
 }
 
 /// Arquivo com as conexões (contas Google, Notion). Fica fora da memória da janela,
@@ -95,7 +124,8 @@ pub fn run() {
             connectors::connectors_dir,
             connectors::connectors_list,
             connectors::connectors_open_folder,
-            connectors::connector_run
+            connectors::connector_run,
+            hide_to_tray
         ])
         .setup(|app| {
             let open = MenuItem::with_id(app, "open", "Abrir Flick", true, None::<&str>)?;
@@ -129,17 +159,25 @@ pub fn run() {
             // quando o Windows abre o app sozinho, ele começa escondido na bandeja
             if std::env::args().any(|a| a == "--minimized") {
                 if let Some(w) = app.get_webview_window("main") {
-                    let _ = w.hide();
+                    hide_main(&w);
                 }
             }
             Ok(())
         })
         // o X fecha para a bandeja (o app continua avisando); sair pelo menu da bandeja
-        .on_window_event(|window, event| {
-            if let WindowEvent::CloseRequested { api, .. } = event {
-                let _ = window.hide();
+        .on_window_event(|window, event| match event {
+            WindowEvent::CloseRequested { api, .. } => {
+                if let Some(w) = window.app_handle().get_webview_window(window.label()) { hide_main(&w) }
                 api.prevent_close();
             }
+            // minimizar também economiza; voltar ao tamanho normal devolve
+            WindowEvent::Resized(_) => {
+                if let Some(w) = window.app_handle().get_webview_window(window.label()) {
+                    let min = w.is_minimized().unwrap_or(false);
+                    if w.is_visible().unwrap_or(true) { save_memory(&w, min) }
+                }
+            }
+            _ => {}
         })
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o Flick");

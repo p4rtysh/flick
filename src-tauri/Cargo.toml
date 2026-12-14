@@ -31,6 +31,9 @@ tauri-plugin-process = "2"
 # música tocando agora (controle de mídia do Windows)
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.58", features = ["Media_Control", "Foundation", "Foundation_Collections", "Storage_Streams"] }
+# pedir ao WebView2 para economizar memória quando a janela vai para a bandeja (mesmas versões que o Tauri usa)
+webview2-com = "0.39"
+windows-core = "0.62"
 
 # montagem mais rápida do instalador (o Flick não precisa da otimização máxima)
 [profile.release]
