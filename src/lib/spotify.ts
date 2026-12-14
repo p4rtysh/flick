@@ -10,7 +10,7 @@ const K_ACCESS = 'flick.spotify.access'
 const K_PENDING = 'flick.spotify.pending'
 
 export type SpotifyCfg = { clientId: string; refresh: string }
-export type Track = { title: string; artist: string; album: string; playing: boolean; cover: string | null; app: string }
+export type Track = { title: string; artist: string; album: string; playing: boolean; cover: string | null; app: string; key?: string }
 
 export const redirectUri = () => `${location.origin}/`
 

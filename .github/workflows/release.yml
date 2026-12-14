@@ -11,6 +11,7 @@ on:
       - 'widget/**'
       - 'design/**'
       - '**.md'
+      - 'docs/**'
       - 'atualizar-flick.bat'
       - 'vercel.json'
       - '.vercelignore'

@@ -27,9 +27,18 @@ export function NowPlaying({ compact }: { compact?: boolean }) {
 
   const token = useCallback(() => accessToken(cfgRef.current!, (refresh) => void saveSettings({ spotify: { ...cfgRef.current!, refresh } })), [saveSettings])
 
+  const nowRef = useRef<Track | null>(null); nowRef.current = now
   const refresh = useCallback(async () => {
     try {
-      if (isTauri) setNow(await call<Track | null>('media_now'))
+      if (isTauri) {
+        // a capa só vem quando a música muda; senão fica a que já temos
+        const prev = nowRef.current
+        const r = await call<(Track & { key: string }) | null>('media_now', { known: prev?.cover ? prev.key ?? null : null })
+        if (r && prev && r.key === prev.key) r.cover = r.cover ?? prev.cover
+        // nada mudou = não redesenha
+        if (r && prev && r.key === prev.key && r.playing === prev.playing && r.cover === prev.cover) return
+        setNow(r)
+      }
       else if (cfgRef.current) setNow(await currentTrack(await token()))
     } catch (e) {
       if (e instanceof SpotifyAuthError) { /* tenta de novo no próximo ciclo com token novo */ }
@@ -40,7 +49,16 @@ export function NowPlaying({ compact }: { compact?: boolean }) {
   useEffect(() => {
     if (!isTauri && !web) return
     void refresh()
-    const tick = () => { if (document.visibilityState === 'visible') void refresh() }
+    // janela na bandeja ou minimizada: não pergunta nada (o WebView2 às vezes continua "visible" escondido)
+    const tick = async () => {
+      if (document.visibilityState !== 'visible') return
+      if (isTauri) {
+        const { getCurrentWindow } = await import('@tauri-apps/api/window')
+        const w = getCurrentWindow()
+        if (!(await w.isVisible()) || (await w.isMinimized())) return
+      }
+      void refresh()
+    }
     const id = window.setInterval(tick, isTauri ? 2000 : 5000) // a Web API tem limite: 5s no celular
     document.addEventListener('visibilitychange', tick)
     return () => { clearInterval(id); document.removeEventListener('visibilitychange', tick) }

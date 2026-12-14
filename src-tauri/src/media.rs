@@ -9,14 +9,17 @@ pub struct NowPlaying {
     pub artist: String,
     pub album: String,
     pub playing: bool,
-    /// capa em data URL (png/jpeg em base64), quando o Spotify fornece
+    /// capa em data URL (png/jpeg em base64), quando o Spotify fornece. Vem vazia quando o app
+    /// já tem a capa desta música (`known` = `key`): mandar a imagem a cada 2 s gastava processador à toa.
     pub cover: Option<String>,
+    /// identifica a música (título|artista|álbum), para o app saber se a capa mudou
+    pub key: String,
     pub app: String,
 }
 
 #[tauri::command]
-pub async fn media_now() -> Result<Option<NowPlaying>, String> {
-    tauri::async_runtime::spawn_blocking(imp::now).await.map_err(|e| e.to_string())?
+pub async fn media_now(known: Option<String>) -> Result<Option<NowPlaying>, String> {
+    tauri::async_runtime::spawn_blocking(move || imp::now(known.as_deref())).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -80,7 +83,7 @@ mod imp {
         c
     }
 
-    pub fn now() -> Result<Option<NowPlaying>, String> {
+    pub fn now(known: Option<&str>) -> Result<Option<NowPlaying>, String> {
         let Some(s) = spotify()? else { return Ok(None) };
         let props = s.TryGetMediaPropertiesAsync().map_err(err)?.get().map_err(err)?;
         let title = props.Title().map(|h| h.to_string()).unwrap_or_default();
@@ -89,7 +92,8 @@ mod imp {
         let album = props.AlbumTitle().map(|h| h.to_string()).unwrap_or_default();
         let playing = s.GetPlaybackInfo().and_then(|i| i.PlaybackStatus()).map(|st| st == Status::Playing).unwrap_or(false);
         let key = format!("{title}|{artist}|{album}");
-        Ok(Some(NowPlaying { cover: cover(&s, &key), title, artist, album, playing, app: "Spotify".into() }))
+        let cover = if known == Some(key.as_str()) { None } else { cover(&s, &key) };
+        Ok(Some(NowPlaying { cover, key, title, artist, album, playing, app: "Spotify".into() }))
     }
 
     pub fn control(action: &str) -> Result<(), String> {
@@ -107,6 +111,6 @@ mod imp {
 #[cfg(not(windows))]
 mod imp {
     use super::NowPlaying;
-    pub fn now() -> Result<Option<NowPlaying>, String> { Ok(None) }
+    pub fn now(_known: Option<&str>) -> Result<Option<NowPlaying>, String> { Ok(None) }
     pub fn control(_action: &str) -> Result<(), String> { Err("Só funciona no Windows.".into()) }
 }
