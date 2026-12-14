@@ -1,0 +1,15 @@
+{
+  "version": "0.1.14",
+  "notes": "Flick sem placa de vídeo: janela aberta de ~185 para ~130 MB\n\nA maior parte da memória com a janela aberta era do processo de vídeo do\nWebView2. Com --disable-gpu (mais os argumentos padrão do wry), medido no PC\ncom música tocando: memória em uso ~182 -> ~126 MB e processador igual ou menor\n(1,28% -> 0,95% do PC).\nO aviso de atualização piscava para sempre; sem placa de vídeo isso levava o\nprocessador a 3,6%. Agora pisca 4 vezes e para.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+  "pub_date": "2026-12-14T08:10:20.203Z",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTeXNWUno4T0pPUlorMURGVG5iTm9aQ1hGYlY1cHlkTEZHb0gxb0RObHYyV3FFYzNHbUl3K2N1NmRYaGdzaW9kVlVTUFcxdkNCMXI3QTA5eHBZazBWaWtrZHpIbDdnZ0FrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjM1ODE2CWZpbGU6RmxpY2tfMC4xLjE0X3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjEuMTQKQmxRbklkK29vcnp0YVpFV1dvdmVoZVkzVnQzYlRMWjYyMzljVzNlZjVYS0w3OW1RWE9UTHlhL3R6TUNYQ0ViWThoZHcrNkxza3lhQlFlaHgzOSt4QXc9PQo=",
+      "url": "https://github.com/p4rtysh/flick/releases/download/v0.1.14/Flick_0.1.14_x64-setup.exe"
+    },
+    "windows-x86_64-nsis": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTeXNWUno4T0pPUlorMURGVG5iTm9aQ1hGYlY1cHlkTEZHb0gxb0RObHYyV3FFYzNHbUl3K2N1NmRYaGdzaW9kVlVTUFcxdkNCMXI3QTA5eHBZazBWaWtrZHpIbDdnZ0FrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjM1ODE2CWZpbGU6RmxpY2tfMC4xLjE0X3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjEuMTQKQmxRbklkK29vcnp0YVpFV1dvdmVoZVkzVnQzYlRMWjYyMzljVzNlZjVYS0w3OW1RWE9UTHlhL3R6TUNYQ0ViWThoZHcrNkxza3lhQlFlaHgzOSt4QXc9PQo=",
+      "url": "https://github.com/p4rtysh/flick/releases/download/v0.1.14/Flick_0.1.14_x64-setup.exe"
+    }
+  }
+}
