@@ -422,7 +422,7 @@ button.chip { cursor: pointer; }
 .prog-tag::before { content: '▶ '; font-size: 0.85em; }
 
 /* aviso discreto de versão nova (barra de título do app do PC) */
-.upd-pill { align-self: center; margin-right: 8px; padding: 3px 10px; border-radius: 999px; border: 1px dashed var(--primary); background: transparent; color: var(--primary); font-size: 11px; font-family: inherit; cursor: pointer; white-space: nowrap; animation: upd-glow 2.4s ease-in-out infinite; }
+.upd-pill { align-self: center; margin-right: 8px; padding: 3px 10px; border-radius: 999px; border: 1px dashed var(--primary); background: transparent; color: var(--primary); font-size: 11px; font-family: inherit; cursor: pointer; white-space: nowrap; animation: upd-glow 2.4s ease-in-out 4; } /* pisca 4 vezes e para: sem placa de vídeo, animar para sempre gasta processador */
 .upd-pill:hover { background: var(--surface-2); }
 .upd-pill.busy { cursor: default; animation: none; border-style: solid; color: var(--muted); border-color: var(--border); }
 @keyframes upd-glow { 50% { opacity: 0.55; } }
